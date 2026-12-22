@@ -342,7 +342,7 @@ It can stand in at these points:
 | `extension OID der` | the extension value, inside the OCTET STRING |
 | `extension der` | the whole Extension TLV |
 
-## Differences from `generate_nc_chains.py`
+## Differences from the former Python generator
 
 - **No intermediate library.** Encoding was previously done by pyca/cryptography.
   chaingen encodes everything itself, so nothing:

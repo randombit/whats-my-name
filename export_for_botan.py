@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repackage generated chains for Botan's name-constraint corpus tests.
 
-Input:  an output directory produced by generate_nc_chains.py
+Input:  an output directory produced by chaingen
         (one subdir per testcase with chain.pem + metadata.json,
          plus a shared trust-anchor.pem).
 
@@ -154,7 +154,7 @@ def export(src: Path, dst: Path, force: bool) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", type=Path,
-                    help="input directory (output of generate_nc_chains.py)")
+                    help="input directory (output of chaingen)")
     ap.add_argument("dest", type=Path,
                     help="output directory to populate")
     ap.add_argument("--force", action="store_true",
