@@ -1,0 +1,19 @@
+expected invalid-go-dnsname
+description "A single-label wildcard SAN (*.com) is far too broad for a deep permitted subtree"
+            "(foo.example.com) and must be rejected."
+reference "Go name_constraints_test \"far outer wildcard names are not matched by subdomain"
+          "permitted constraints\""
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Outer Permit CA"
+  name-constraints {
+    permitted { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Outer Leaf"
+  san { dns "*.com" }
+}

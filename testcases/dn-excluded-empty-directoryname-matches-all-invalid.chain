@@ -1,0 +1,29 @@
+expected invalid
+description "The constrained CA's excludedSubtrees contains a single directoryName whose value"
+            "is an empty RDNSequence (a Name with zero RDNs). Per RFC 5280 4.2.1.10, a"
+            "directoryName constraint matches when the constraint Name is an initial"
+            "sub-sequence of the name being tested; the empty sequence is an initial"
+            "sub-sequence of every DN, so an empty excluded directoryName matches (and"
+            "therefore excludes) every directory name. The leaf has a non-empty subject DN and"
+            "must be rejected. Validators that treat an empty excluded base as matching"
+            "nothing, that special-case the empty Name, or that fail to apply directoryName"
+            "exclusion at all will accept it."
+reference "RFC 5280 4.2.1.10 (directoryName subtree matching: initial sub-sequence of RDNs)"
+reference "RFC 5280 7.1"
+note "Distinct from empty-subject-directory-name-san-excluded-invalid, which puts the empty"
+     "Name on the LEAF; here the empty Name is the excluded constraint BASE, exercising the"
+     "matching rule rather than the leaf encoding."
+note "Observed split: gnutls, pyca and wolfssl accept (they do not apply the empty-base"
+     "exclusion); the remaining validators reject (some by applying the exclusion, some by"
+     "rejecting the empty-DN base as malformed)."
+
+ca empty-dn-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Empty-DN Excluded CA"
+  name-constraints {
+    excluded { dirname "" }
+  }
+}
+
+cert leaf issued-by empty-dn-ca {
+  subject "C=US,O=Example Corp,CN=Alice"
+}

@@ -1,0 +1,17 @@
+expected reject-rfc9598
+description "RFC 9598 forbids SmtpUTF8Mailbox otherName name constraints; email address"
+            "constraints must use rfc822Name constraints."
+reference "RFC 9598"
+reference "https://github.com/openssl/openssl/commit/3eab35f175"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Forbidden EAI Constraint CA"
+  name-constraints {
+    permitted { othername 1.3.6.1.5.5.7.8.9 utf8 "alice@example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Forbidden EAI Constraint Leaf"
+  san { othername 1.3.6.1.5.5.7.8.9 utf8 "alice@example.com" }
+}

@@ -1,0 +1,20 @@
+expected valid
+description "A leaf whose subject DN is exactly the permitted directoryName subtree (zero"
+            "additional RDNs) must be accepted. RFC 5280 4.2.1.10 defines the subtree as"
+            "including the constraint name itself: a chain of zero or more RDNs appended to the"
+            "constraint is still inside the subtree."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+note "Implementations that require a strict subordinate (at least one extra RDN below the"
+     "constraint) wrongly reject this."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN Exact-Match CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example,CN=Alice" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Example,CN=Alice"
+}

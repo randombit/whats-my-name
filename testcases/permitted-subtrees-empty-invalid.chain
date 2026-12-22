@@ -1,0 +1,16 @@
+expected invalid
+description "GeneralSubtrees is SIZE (1..MAX); a present but empty permittedSubtrees field is"
+            "malformed."
+reference "RFC 5280 4.2.1.10"
+
+ca empty-permitted-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Empty Permitted CA"
+  name-constraints {
+    permitted { subtree der { SEQUENCE {} } }
+  }
+}
+
+cert leaf issued-by empty-permitted-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

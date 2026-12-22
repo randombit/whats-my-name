@@ -1,0 +1,22 @@
+[package]
+name = "chaingen"
+version = "0.1.0"
+edition = "2021"
+description = "Generate X.509 certificate chains from the whats-my-name chain DSL"
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
+ecdsa_core = { package = "ecdsa", version = "0.16", features = ["arithmetic", "hazmat"] }
+hmac = "0.12"
+num-bigint = "0.4"
+p256 = { version = "0.13", features = ["ecdsa"] }
+p384 = { version = "0.13", features = ["ecdsa"] }
+p521 = { version = "0.13", features = ["ecdsa"] }
+rand_chacha = "0.3"
+rsa = { version = "0.9", features = ["sha2"] }
+sha1 = "0.10"
+sha2 = "0.10"
+sha3 = "0.10"

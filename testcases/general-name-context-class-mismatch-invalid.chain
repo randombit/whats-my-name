@@ -1,0 +1,17 @@
+expected invalid
+description "permittedSubtrees with a GeneralName-shaped octet that uses the application class"
+            "instead of context-specific (tag byte 0x42 instead of 0x82). A strict GeneralName"
+            "decoder must reject this."
+reference "RFC 5280 4.2.1.6"
+reference "RFC 5280 4.2.1.10"
+reference "X.690 8.1.2"
+
+ca decode-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wrong Tag Class CA"
+  extension 2.5.29.30 critical der { SEQUENCE { [0] { SEQUENCE { [APPLICATION 2 PRIMITIVE] {} } } } }
+}
+
+cert leaf issued-by decode-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

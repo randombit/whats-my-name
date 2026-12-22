@@ -1,0 +1,17 @@
+expected valid
+description "A bare-host URI permit (host.example.com) must accept a SAN that includes path,"
+            "query, and fragment components - those are stripped before host comparison."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.4"
+
+ca uri-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=URI Path Query CA"
+  name-constraints {
+    permitted { uri "host.example.com" }
+  }
+}
+
+cert leaf issued-by uri-ca {
+  subject ""
+  san { uri "https://host.example.com/a?b=1#c" }
+}

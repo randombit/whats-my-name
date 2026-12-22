@@ -1,0 +1,17 @@
+expected invalid
+description "Name constraints MUST be applied to subjectAltName values whether the SAN"
+            "extension itself is critical or non-critical."
+reference "RFC 5280 6.1.3(b)"
+reference "RFC 5280 6.1.3(c)"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS SAN Criticality CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Noncritical SAN Leaf"
+  san { dns "outside.example.net" }
+}

@@ -1,0 +1,16 @@
+expected invalid
+description "An IPv4 iPAddress name constraint MUST contain eight octets (address plus mask);"
+            "this raw constraint contains only four."
+reference "RFC 5280 4.2.1.10"
+
+ca ip-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Bad IP Constraint CA"
+  name-constraints {
+    permitted { ip `c0000200` }    # 192.0.2.0 with no mask
+  }
+}
+
+cert leaf issued-by ip-ca {
+  subject ""
+  san { ip 192.0.2.1 }
+}

@@ -1,0 +1,29 @@
+expected invalid
+description "permittedSubtrees directoryName is C=US,O=Example. The leaf subject's O attribute"
+            "carries an empty string value: C=US,O=,CN=Alice. X.520 requires the"
+            "organizationName value length to be in [1,64], so the leaf's O attribute is"
+            "malformed; even setting that aside, the empty string is not equal to 'Example'"
+            "under RFC 5280 7.1's string preparation, so the leaf is outside the permitted"
+            "subtree."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+reference "X.520 organizationName UpperBound"
+note "Built via the per-AVA `validate: false` flag so cryptography emits the empty UTF8String"
+     "the X.520 length check would otherwise reject. A validator that compares attribute values"
+     "with strncmp(constraint, leaf, strlen(constraint)) wrongly accepts the empty string as a"
+     "prefix match — even though the constraint is much longer."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN Empty-Value CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject {
+    c "US"
+    o ""
+    cn "Alice"
+  }
+}

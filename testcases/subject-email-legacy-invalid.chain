@@ -1,0 +1,15 @@
+expected invalid
+description "When rfc822Name constraints exist and there is no SAN, the subject emailAddress"
+            "attribute MUST be constrained and rejected if outside the subtree."
+reference "RFC 5280 4.2.1.10"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Legacy Email Constraint CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Legacy Email Leaf,EMAIL=alice@example.net"
+}

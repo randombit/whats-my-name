@@ -1,0 +1,26 @@
+expected valid
+description "Permitted subtrees are maintained per name type; adding email constraints in a"
+            "later CA must not discard earlier DNS constraints, and vice versa."
+reference "RFC 5280 6.1.4(g)"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS Constraint CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+ca mail-ca issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Mail Constraint CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Multi Name Leaf"
+  san {
+    dns "www.example.com"
+    email "alice@example.com"
+  }
+}

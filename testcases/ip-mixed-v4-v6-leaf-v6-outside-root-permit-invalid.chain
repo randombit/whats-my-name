@@ -1,0 +1,38 @@
+expected invalid
+description "Root permits IPv4 10.0.0.0/8 and IPv6 2001:db8::/32; intermediate narrows further."
+            "The leaf's IPv6 SAN (2001:db9::1) is outside the root's IPv6 permit, so the chain"
+            "must be rejected. The IPv4 SAN is inside both permits."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 6.1.4(g)(1)"
+
+ca ip-root-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Mixed IP Root-Issued CA"
+  name-constraints {
+    permitted {
+      ip 10.0.0.0/8
+      ip 2001:db8::/32
+    }
+  }
+}
+
+ca ip-int-ca issued-by ip-root-ca {
+  subject "C=US,O=NC Tests,CN=Mixed IP Intermediate CA"
+  name-constraints {
+    permitted {
+      ip 10.1.0.0/16
+      ip 2001:db8:cafe::/48
+    }
+    excluded {
+      ip 10.1.99.0/24
+      ip 2001:db8:cafe:bad::/64
+    }
+  }
+}
+
+cert leaf issued-by ip-int-ca {
+  subject ""
+  san {
+    ip 10.1.2.3
+    ip 2001:db9::1
+  }
+}

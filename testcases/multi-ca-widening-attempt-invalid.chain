@@ -1,0 +1,25 @@
+expected invalid
+description "Permitted subtrees are intersected down the chain. Root permits .example.com,"
+            "intermediate permits the broader .com - the intersection is still .example.com and"
+            "a leaf SAN attacker.com must be rejected."
+reference "RFC 5280 6.1.4(g)"
+reference "RFC 5280 4.2.1.10"
+
+ca ca-narrow issued-by root {
+  subject "C=US,O=NC Tests,CN=Narrow Permit CA"
+  name-constraints {
+    permitted { dns ".example.com" }
+  }
+}
+
+ca ca-wide issued-by ca-narrow {
+  subject "C=US,O=NC Tests,CN=Wide Permit Attempt CA"
+  name-constraints {
+    permitted { dns ".com" }
+  }
+}
+
+cert leaf issued-by ca-wide {
+  subject ""
+  san { dns "attacker.com" }
+}

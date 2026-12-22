@@ -1,0 +1,36 @@
+expected invalid
+description "The CA excludes the directoryName O=Example+OU=Engineering (a multi-AVA RDN,"
+            "encoded in canonical SET order). The leaf has an empty subject and a directoryName"
+            "SAN carrying the SAME RDN but with its two AVAs in NON-canonical SET order (OU"
+            "before O). Per RFC 5280 7.1 an RDN is an X.501 SET OF AttributeTypeAndValue, so"
+            "the reordered SAN is equal to the excluded name and the leaf must be rejected. A"
+            "validator that compares directory names by raw DER bytes sees a mismatch, fails to"
+            "apply the exclusion, and accepts -- a name-constraint bypass."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1 (RDN equality is a SET OF comparison)"
+reference "X.690 SET OF encoding rules"
+note "The SAN's RDN is written OU=Engineering+O=Example and chaingen emits AVAs in the order"
+     "written, so its SET is deliberately non-canonical DER. The excluded RDN is written in"
+     "canonical order."
+note "Security-relevant counterpart to the permitted-side non-canonical SET cases (e.g."
+     "dn-multi-ava-rdn-set-non-canonical-order-valid-rfc5280). On the permitted side a"
+     "byte-comparing validator is over-restrictive (rejects a valid leaf); on the excluded"
+     "side the same comparison would be under-restrictive and let the leaf escape the"
+     "exclusion."
+note "Observed behaviour: all twelve reject. openssl, libressl, awslc and dotnet report an"
+     "excluded subtree violation, so they do match the reordered RDN; boringssl, gnutls, java,"
+     "rust and wolfssl report a name constraint failure. botan (extension encoding error) and"
+     "pyca ('SET value was ordered incorrectly') reject the non-canonical DER itself. go does"
+     "not support directoryName constraints."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Excluded MultiAVA CA"
+  name-constraints {
+    excluded { dirname "O=Example+OU=Engineering" }    # one RDN, canonical SET order
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject ""
+  san { dirname "OU=Engineering+O=Example" }    # same RDN, AVAs in non-canonical order
+}

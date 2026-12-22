@@ -1,0 +1,17 @@
+expected invalid
+description "permittedSubtrees directoryName C=US,O=Example Corp does not match a leaf whose"
+            "RDNs are the same attributes in a different order (O=Example Corp,C=US). The"
+            "subtree match is order-sensitive."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN RDN-Order Permit CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "O=Example Corp,C=US,CN=Alice"
+}

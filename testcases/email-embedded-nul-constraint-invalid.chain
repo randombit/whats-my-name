@@ -1,0 +1,17 @@
+expected invalid
+description "An rfc822Name constraint containing an embedded NUL must be processed as a"
+            "length-delimited ASN.1 string, not a C string prefix."
+reference "OpenSSL CVE-2021-3712"
+reference "https://github.com/openssl/openssl/commit/c247582778"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Embedded NUL Mail CA"
+  name-constraints {
+    permitted { email "example.com\x00.evil.test" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "alice@example.com" }
+}

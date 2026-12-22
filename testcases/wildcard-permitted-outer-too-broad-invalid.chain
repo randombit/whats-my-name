@@ -1,0 +1,20 @@
+expected invalid-go-dnsname
+description "A wildcard SAN whose expansions include hosts outside the permitted DNS subtree"
+            "must be rejected: permitted foo.example.com cannot allow *.example.com because"
+            "*.example.com expands to bar.example.com."
+reference "Go name_constraints_test \"outer wildcard names are not matched by subdomain"
+          "permitted constraints\""
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Outer Permit CA"
+  name-constraints {
+    permitted { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Outer Leaf"
+  san { dns "*.example.com" }
+}

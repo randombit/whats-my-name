@@ -1,0 +1,20 @@
+expected valid-openssl-cn-fallback
+description "OpenSSL historically applies DNS name constraints to an end-entity commonName"
+            "fallback when no SAN is present; missing SAN must not cause internal verification"
+            "errors."
+reference "OpenSSL CVE-2021-4044"
+reference "https://github.com/openssl/openssl/commit/d02d80b2e8"
+reference "https://github.com/openssl/openssl/commit/55a6250f1e"
+note "RFC 5280 path validation does not require DNS commonName fallback; this targets OpenSSL"
+     "compatibility behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=CN Fallback DNS CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=www.example.com"
+}

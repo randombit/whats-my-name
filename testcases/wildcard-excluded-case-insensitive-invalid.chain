@@ -1,0 +1,19 @@
+expected invalid-go-dnsname
+description "Wildcard-exclusion maps must normalize constraint and SAN case before comparing"
+            "DNS names."
+reference "RFC 5280 7.2"
+reference "Go CVE-2026-33810"
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Case CA"
+  name-constraints {
+    excluded { dns "FOO.EXAMPLE.COM" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Leaf"
+  san { dns "*.Example.COM" }
+}

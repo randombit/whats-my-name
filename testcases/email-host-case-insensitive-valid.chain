@@ -1,0 +1,15 @@
+expected valid
+description "The rfc822Name host-part MUST match using case-insensitive ASCII comparison."
+reference "RFC 5280 7.5"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Mailbox Host Case CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "alice@EXAMPLE.COM" }
+}

@@ -1,0 +1,17 @@
+expected valid
+description "An rfc822Name name constraint may specify one complete mailbox and must match that"
+            "exact mailbox."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.5"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Full Mailbox CA"
+  name-constraints {
+    permitted { email "alice@example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "alice@example.com" }
+}

@@ -1,0 +1,21 @@
+expected valid-rfc5280
+description "A directoryName permit does not constrain an empty subject when the certificate"
+            "has no directoryName SAN. The leaf has an empty subject and a DNS SAN only, so the"
+            "directoryName form is absent for constraint purposes and the chain is acceptable."
+reference "RFC 5280 4.2.1.6"
+reference "RFC 5280 4.2.1.10"
+note "RFC 5280 says directoryName restrictions apply to the subject field when the certificate"
+     "includes a non-empty subject, and to directoryName SAN entries. Validators that treat the"
+     "empty Name as a directoryName instance may falsely reject this chain."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Empty Subject Directory Permit CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject ""
+  san { dns "www.unrelated.example" }
+}

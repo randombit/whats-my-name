@@ -1,0 +1,17 @@
+expected valid
+description "IA5 DNS comparisons must use locale-independent ASCII case folding, including"
+            "letters such as I that differ in Turkish locale rules."
+reference "RFC 5280 7.2"
+reference "https://github.com/openssl/openssl/commit/44cbf6a9fe"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=IA5 Case DNS CA"
+  name-constraints {
+    permitted { dns "INCLUDE.EXAMPLE" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "include.example" }
+}

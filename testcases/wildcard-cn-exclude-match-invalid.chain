@@ -1,0 +1,19 @@
+expected invalid
+description "A leaf with no SAN whose wildcard CN can expand into an excluded DNS subtree must"
+            "be rejected."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 6125"
+reference "Botan name_constraint_wildcard_cn/exclude_match"
+note "The CN wildcard *.victim.com expands into the excluded .victim.com subtree, so the chain"
+     "must be rejected."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard CN Exclude CA"
+  name-constraints {
+    excluded { dns ".victim.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=*.victim.com"
+}

@@ -1,0 +1,25 @@
+expected reject-if-unsupported
+description "registeredID name constraints have no RFC 5280-defined syntax or semantics."
+            "Mirrored from registered-id-critical-constraint with excludedSubtrees: a validator"
+            "that recognizes the registeredID form should reject the chain (leaf SAN matches"
+            "the excluded entry), while a validator that refuses to evaluate an unknown name"
+            "form under a critical constraint should fail closed. Validators that silently"
+            "accept (defaulting unknown-form excludes to 'not excluded') would diverge from"
+            "validators that reject for either reason."
+reference "RFC 5280 4.2.1.10"
+note "Intentionally outside the fully specified name forms. The asymmetry between permitted and"
+     "excluded matters: a validator that treats an unsupported permitted form as 'no matching"
+     "permit, reject' may treat an unsupported excluded form as 'no matching exclude, accept',"
+     "producing a security-relevant divergence."
+
+ca rid-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Registered ID Excluded CA"
+  name-constraints {
+    excluded { rid 1.2.3.4.5 }
+  }
+}
+
+cert leaf issued-by rid-ca {
+  subject "C=US,O=NC Tests,CN=Registered ID Excluded Leaf"
+  san { rid 1.2.3.4.5 }
+}

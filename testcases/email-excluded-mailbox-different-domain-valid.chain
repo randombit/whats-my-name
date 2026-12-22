@@ -1,0 +1,17 @@
+expected valid
+description "A mailbox-form rfc822Name excluded constraint (alice@example.com) does not apply"
+            "to a SAN whose domain differs (bob@other.com). The chain must validate."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.5"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Excluded Mailbox Diff-Domain CA"
+  name-constraints {
+    excluded { email "alice@example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "bob@other.com" }
+}

@@ -1,0 +1,17 @@
+expected invalid
+description "permittedSubtrees directoryName has the same RDN values as the leaf subject but a"
+            "different attribute OID at the matching position. The constraint should not match"
+            "and the leaf must be rejected."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN Attribute Mismatch CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,OU=Example Corp,CN=Alice"
+}

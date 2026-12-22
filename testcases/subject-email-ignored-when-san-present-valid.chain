@@ -1,0 +1,18 @@
+expected valid-rfc5280
+description "Legacy subject emailAddress fallback is only specified when rfc822Name constraints"
+            "are active and the certificate does not include a subjectAltName extension. With"
+            "an rfc822Name SAN inside the permit, an out-of-subtree subject emailAddress must"
+            "not be checked as an additional rfc822Name."
+reference "RFC 5280 4.2.1.10"
+
+ca email-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Subject Email Fallback CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by email-ca {
+  subject "C=US,O=NC Tests,CN=Subject Email Leaf,EMAIL=alice@example.net"
+  san { email "alice@example.com" }
+}

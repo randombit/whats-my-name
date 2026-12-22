@@ -1,0 +1,17 @@
+expected invalid-rfc5280-profile
+description "A URI SAN with an authority component MUST include a fully qualified domain name"
+            "or IP address as host; a single-label host is not a fully qualified domain name."
+reference "RFC 5280 4.2.1.6"
+reference "RFC 5280 4.2.1.10"
+
+ca uri-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Single Label URI CA"
+  name-constraints {
+    permitted { uri "example.com" }
+  }
+}
+
+cert leaf issued-by uri-ca {
+  subject "C=US,O=NC Tests,CN=Single Label URI Leaf"
+  san { uri "https://localhost/path" }
+}

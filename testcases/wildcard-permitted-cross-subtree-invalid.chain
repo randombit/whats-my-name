@@ -1,0 +1,18 @@
+expected invalid-go-dnsname
+description "A wildcard SAN in a sibling subtree (*.bar.example.com) is not permitted by a"
+            "constraint on a different sibling (foo.example.com)."
+reference "Go name_constraints_test \"cross include should not match\""
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Cross Permit CA"
+  name-constraints {
+    permitted { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Cross Leaf"
+  san { dns "*.bar.example.com" }
+}

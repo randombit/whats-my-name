@@ -1,0 +1,20 @@
+expected invalid
+description "Every SAN in the leaf must satisfy active name constraints, not just the"
+            "application-requested DNS name."
+reference "RFC 5280 6.1.3(b)"
+reference "https://github.com/golang/go/issues/15196"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=All Names DNS CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san {
+    dns "www.example.com"
+    dns "www.example.net"
+  }
+}

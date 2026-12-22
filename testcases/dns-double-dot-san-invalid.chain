@@ -1,0 +1,17 @@
+expected invalid
+description "A malformed DNS SAN with an interior empty label should be rejected during"
+            "constrained-name processing."
+reference "RFC 5280 4.2.1.6"
+reference "https://github.com/golang/go/issues/23995"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS Syntax CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Double Dot Leaf"
+  san { dns "www..example.com" }
+}

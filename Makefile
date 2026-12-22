@@ -1,12 +1,15 @@
-# Builds the differential-test verifier helpers (Go, Rust, .NET, Java, pyca,
-# wolfSSL) into ./bin so test_nc_chains.py can find them in one place.
+# Builds the chain generator (chaingen) and the differential-test verifier
+# helpers (Go, Rust, .NET, Java, pyca, wolfSSL) into ./bin so
+# test_nc_chains.py can find them in one place.
 #
 # `make`              builds all of them
-# `make go-verify`    / rust-verify / dotnet-verify / java-verify /
-#                     pyca-verify / wolfssl-verify  builds one
+# `make chaingen`     / go-verify / rust-verify / dotnet-verify /
+#                     java-verify / pyca-verify / wolfssl-verify  builds one
 # `make clean`        removes ./bin and per-language build artefacts
 
 BIN := bin
+
+CHAINGEN_SRCS := $(wildcard chaingen/src/*.rs) chaingen/Cargo.toml chaingen/Cargo.lock
 
 GO_SRCS      := $(wildcard go-verify/*.go) go-verify/go.mod
 RUST_SRCS    := $(wildcard rust-verify/src/*.rs) rust-verify/Cargo.toml
@@ -22,10 +25,11 @@ WOLFSSL_SRCS := $(wildcard wolfssl-verify/*.c)
 WOLFSSL_CFLAGS ?= $(shell pkg-config --cflags wolfssl 2>/dev/null)
 WOLFSSL_LIBS   ?= $(shell pkg-config --libs   wolfssl 2>/dev/null || echo -lwolfssl)
 
-.PHONY: all clean go-verify rust-verify dotnet-verify java-verify pyca-verify wolfssl-verify
+.PHONY: all clean chaingen go-verify rust-verify dotnet-verify java-verify pyca-verify wolfssl-verify
 
-all: $(BIN)/go-verify $(BIN)/rust-verify $(BIN)/dotnet-verify $(BIN)/java-verify $(BIN)/pyca-verify $(BIN)/wolfssl-verify
+all: $(BIN)/chaingen $(BIN)/go-verify $(BIN)/rust-verify $(BIN)/dotnet-verify $(BIN)/java-verify $(BIN)/pyca-verify $(BIN)/wolfssl-verify
 
+chaingen:       $(BIN)/chaingen
 go-verify:      $(BIN)/go-verify
 rust-verify:    $(BIN)/rust-verify
 dotnet-verify:  $(BIN)/dotnet-verify
@@ -35,6 +39,10 @@ wolfssl-verify: $(BIN)/wolfssl-verify
 
 $(BIN):
 	mkdir -p $@
+
+$(BIN)/chaingen: $(CHAINGEN_SRCS) | $(BIN)
+	cd chaingen && cargo build --release
+	cp chaingen/target/release/chaingen $(BIN)/chaingen
 
 $(BIN)/go-verify: $(GO_SRCS) | $(BIN)
 	cd go-verify && go build -o ../$(BIN)/go-verify
@@ -80,6 +88,7 @@ $(BIN)/wolfssl-verify: $(WOLFSSL_SRCS) | $(BIN)
 
 clean:
 	rm -rf $(BIN)
+	-cd chaingen && cargo clean
 	-cd go-verify && go clean
 	-cd rust-verify && cargo clean
 	rm -rf dotnet-verify/bin dotnet-verify/obj

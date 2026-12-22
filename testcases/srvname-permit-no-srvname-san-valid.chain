@@ -1,0 +1,22 @@
+expected valid
+description "Per RFC 5280 §4.2.1.10, name constraints apply only when the constrained name form"
+            "is present. A permittedSubtrees SRVName constraint (_mail.example.com) MUST not"
+            "cause rejection of a leaf that carries no SRVName otherName SAN at all, even when"
+            "the NC is marked critical."
+reference "RFC 4985 4"
+reference "RFC 5280 4.2.1.10"
+note "Companion to othername-msupn-constraint-no-upn-san-valid: same shape but with the SRVName"
+     "otherName form, exercising RFC 4985 NC support specifically. The leaf carries an"
+     "unrelated dNSName SAN, which is unconstrained because the NC names no dNSName subtree."
+
+ca srv-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=SRVName Absent SAN CA"
+  name-constraints {
+    permitted { othername 1.3.6.1.5.5.7.8.7 ia5 "_mail.example.com" }
+  }
+}
+
+cert leaf issued-by srv-ca {
+  subject "C=US,O=NC Tests,CN=SRVName Absent SAN Leaf"
+  san { dns "host.example.org" }
+}

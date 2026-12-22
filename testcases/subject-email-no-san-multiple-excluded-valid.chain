@@ -1,0 +1,17 @@
+expected valid
+description "When there is no SAN, every emailAddress attribute in the subject DN must be"
+            "checked against rfc822 excludes. Two emailAddress attributes both outside the"
+            "excluded subtree validate."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.5"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Multi-Email DN Exclude CA"
+  name-constraints {
+    excluded { email "evil.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Multi-Email DN Exclude Leaf,EMAIL=alice@example.com,EMAIL=bob@example.com"
+}

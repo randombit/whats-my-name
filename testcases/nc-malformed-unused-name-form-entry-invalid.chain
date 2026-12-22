@@ -1,0 +1,41 @@
+expected invalid
+description "The constrained CA's permittedSubtrees holds two entries: a well-formed dNSName"
+            "(example.com) and a malformed iPAddress whose value is 5 octets long. A"
+            "NameConstraints iPAddress must carry an address/mask pair of 8 octets (IPv4) or 32"
+            "octets (IPv6), so 5 octets is not valid DER for the type. The leaf has only a"
+            "dNSName SAN inside the valid permit and no iPAddress, so the broken entry is never"
+            "needed to reach a verdict. NameConstraints is a critical extension: an"
+            "implementation that cannot fully and correctly parse it cannot claim to have"
+            "processed it and must reject (RFC 5280 4.2, 6.1). Validators that parse entries"
+            "lazily, skip the unparseable entry, or otherwise tolerate the malformed"
+            "GeneralName accept the chain (fail open); validators that reject the whole"
+            "extension on any malformed GeneralSubtree reject it (fail closed)."
+reference "RFC 5280 4.2.1.10 (iPAddress in NameConstraints: 8 or 32 octets)"
+reference "RFC 5280 4.2 (a certificate-using system MUST reject a certificate with a critical"
+          "extension it cannot process)"
+reference "RFC 5280 6.1"
+note "Distinct from ip-name-constraint-wrong-length-invalid, where the malformed iPAddress"
+     "constraint is of a name form the leaf actually presents; here the malformed entry is for"
+     "a name form ABSENT from the leaf, isolating 'does a malformed-but-irrelevant constraint"
+     "entry poison the chain?'."
+note "The extension is injected via unknown_extensions because the cryptography builder will"
+     "not emit an invalid-length iPAddress GeneralName."
+note "value_hex 301aa018300d820b6578616d706c652e636f6d300787050a00000000 = SEQUENCE { [0] {"
+     "SEQUENCE { dNSName 'example.com' }, SEQUENCE { iPAddress 0x0a00000000 (5 octets) } } }."
+note "Observed split: openssl, awslc, rust, dotnet, pyca and wolfssl accept; libressl,"
+     "boringssl, botan, gnutls, go and java reject."
+
+ca malformed-entry-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Malformed-Entry CA"
+  name-constraints {
+    permitted {
+      dns "example.com"
+      ip `0a00000000`
+    }
+  }
+}
+
+cert leaf issued-by malformed-entry-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

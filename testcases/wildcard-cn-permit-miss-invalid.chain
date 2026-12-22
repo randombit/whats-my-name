@@ -1,0 +1,19 @@
+expected invalid
+description "A leaf with no SAN and a wildcard CN whose expansions do not fall inside any"
+            "permitted DNS subtree must be rejected."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 6125"
+reference "Botan name_constraint_wildcard_cn/permit_miss"
+note "Falling back to CN for the DNS name constraint check requires the wildcard expansion to"
+     "be inside the permitted subtree."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard CN Permit Miss CA"
+  name-constraints {
+    permitted { dns ".attacker.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=*.victim.com"
+}

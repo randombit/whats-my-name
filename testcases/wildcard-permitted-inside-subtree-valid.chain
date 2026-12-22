@@ -1,0 +1,18 @@
+expected valid-go-dnsname
+description "permittedSubtrees .example.com plus a wildcard SAN *.example.com: every expansion"
+            "of the wildcard is inside the subtree, so the chain should validate."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 6125"
+note "RFC 5280 does not define wildcard SAN semantics."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Subtree Permit CA"
+  name-constraints {
+    permitted { dns ".example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Subtree Leaf"
+  san { dns "*.example.com" }
+}

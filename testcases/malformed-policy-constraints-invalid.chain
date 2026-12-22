@@ -1,0 +1,14 @@
+expected invalid-with-policy-processing
+description "A malformed policyConstraints extension should fail extension parsing/cache"
+            "validation rather than hanging or being ignored."
+reference "OpenSSL CVE-2022-3996"
+
+ca policy-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Malformed Policy Constraints CA"
+  extension 2.5.29.36 critical der { SEQUENCE { [0] { `ff` } } }
+}
+
+cert leaf issued-by policy-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

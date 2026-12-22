@@ -1,0 +1,18 @@
+expected valid
+description "An IPv4-mapped IPv6 excluded subtree (::ffff:1.2.3.4/128) does not match a raw"
+            "IPv4 SAN (1.2.3.4); iPAddress is a single GeneralName form per address family and"
+            "the exclusion stays in IPv6 space."
+reference "RFC 5280 4.2.1.10"
+reference "Go name_constraints_test \"IPv4-mapped-IPv6 exclusion does not affect IPv4\""
+
+ca ip-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Mapped IPv6 Exclude CA"
+  name-constraints {
+    excluded { ip ::ffff:1.2.3.4/128 }
+  }
+}
+
+cert leaf issued-by ip-ca {
+  subject ""
+  san { ip 1.2.3.4 }
+}

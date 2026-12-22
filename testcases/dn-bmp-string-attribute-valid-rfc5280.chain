@@ -1,0 +1,26 @@
+expected valid-rfc5280
+description "The permitted directoryName constraint encodes the O attribute as a BMPString"
+            "(UCS-2). The leaf encodes the same character data as a UTF8String. RFC 5280 7.1's"
+            "string preparation algorithm transcodes BMPString to Unicode, so the values must"
+            "be considered equal and the leaf accepted."
+reference "RFC 5280 4.1.2.4"
+reference "RFC 5280 7.1"
+note "BMPString is deprecated for new certificates (RFC 5280 4.1.2.4) but still appears in"
+     "existing CAs. Implementations that do not implement BMPString decoding tend to either"
+     "fail to parse the constraint or treat it as a byte-different value and reject."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN BMPString CA"
+  name-constraints {
+    permitted {
+      dirname {
+        c printable "US"
+        o bmp "Example Corp"
+      }
+    }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Example Corp,CN=Alice"
+}

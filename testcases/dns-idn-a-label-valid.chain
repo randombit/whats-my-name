@@ -1,0 +1,16 @@
+expected valid
+description "Internationalized dNSName values and DNS name constraints must be stored and"
+            "compared in ACE/A-label form."
+reference "RFC 5280 7.2"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS IDN CA"
+  name-constraints {
+    permitted { dns "xn--e1afmkfd.xn--p1ai" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "www.xn--e1afmkfd.xn--p1ai" }
+}

@@ -1,0 +1,25 @@
+expected invalid
+description "Excluded IP subtrees accumulate down the chain. A root that excludes a broad IPv4"
+            "range plus an intermediate that excludes a narrower range must both apply to the"
+            "leaf."
+reference "RFC 5280 6.1.4(h)"
+reference "Go name_constraints_test \"intermediates can further constrain IP ranges\""
+
+ca ip-root-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Broad IP Excl Root-Issued CA"
+  name-constraints {
+    excluded { ip 0.0.0.0/1 }
+  }
+}
+
+ca ip-int-ca issued-by ip-root-ca {
+  subject "C=US,O=NC Tests,CN=Narrow IP Excl Intermediate CA"
+  name-constraints {
+    excluded { ip 11.0.0.0/8 }
+  }
+}
+
+cert leaf issued-by ip-int-ca {
+  subject ""
+  san { ip 11.0.0.1 }
+}

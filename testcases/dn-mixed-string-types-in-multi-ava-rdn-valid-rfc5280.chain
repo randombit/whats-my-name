@@ -1,0 +1,33 @@
+expected valid-rfc5280
+description "permittedSubtrees directoryName has a multi-AVA RDN whose two AVAs are tagged with"
+            "different ASN.1 string types: O='Example' as PrintableString, OU='Engineering' as"
+            "UTF8String. The leaf has the same multi-AVA RDN with the string types swapped:"
+            "O='Example' as UTF8String, OU='Engineering' as PrintableString. RFC 5280 7.1"
+            "transcodes all string forms to Unicode before comparing, so the two RDNs must be"
+            "considered equal and the leaf must be inside the permitted subtree."
+reference "RFC 5280 7.1"
+reference "RFC 4518"
+note "Probes whether a validator's per-AVA matching folds the string-type tag across both AVAs"
+     "of a multi-AVA RDN, not just one. Lazy implementations that compare each AVA by byte may"
+     "match the first AVA (tag mismatch tolerated) but fall over on the second, or vice versa,"
+     "and the SET-based RDN comparison can mask which AVA was the actual culprit."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN Mixed-String CA"
+  name-constraints {
+    permitted {
+      dirname {
+        c printable "US"
+        o printable "Example" + ou utf8 "Engineering"
+      }
+    }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject {
+    c printable "US"
+    o utf8 "Example" + ou printable "Engineering"
+    cn utf8 "Alice"
+  }
+}

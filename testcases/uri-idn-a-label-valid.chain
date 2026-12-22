@@ -1,0 +1,17 @@
+expected valid
+description "URI hostnames containing IDNs must be compared after conversion to ACE/A-label"
+            "form."
+reference "RFC 5280 7.4"
+reference "RFC 5280 7.2"
+
+ca uri-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=URI IDN CA"
+  name-constraints {
+    permitted { uri ".xn--e1afmkfd.xn--p1ai" }
+  }
+}
+
+cert leaf issued-by uri-ca {
+  subject ""
+  san { uri "https://www.xn--e1afmkfd.xn--p1ai/path" }
+}

@@ -1,0 +1,16 @@
+expected invalid-rfc5280-profile
+description "The nameConstraints extension MUST be used only in CA certificates; this leaf"
+            "carries a raw critical nameConstraints extension."
+reference "RFC 5280 4.2.1.10"
+
+ca issuer issued-by root {
+  subject "C=US,O=NC Tests,CN=Issuer CA"
+}
+
+cert leaf issued-by issuer {
+  subject ""
+  san { dns "www.example.com" }
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}

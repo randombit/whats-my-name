@@ -1,0 +1,18 @@
+expected valid
+description "Internationalized email domains in rfc822Name constraints use A-label form and"
+            "require length-aware punycode processing."
+reference "RFC 5280 7.5"
+reference "OpenSSL CVE-2022-3602"
+reference "OpenSSL CVE-2022-3786"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Punycode Mail CA"
+  name-constraints {
+    permitted { email "xn--e1afmkfd.xn--p1ai" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "alice@xn--e1afmkfd.xn--p1ai" }
+}

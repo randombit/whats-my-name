@@ -1,0 +1,14 @@
+expected invalid-resource-extension
+description "A malformed RFC 3779 ASIdentifiers extension should be rejected without assertion"
+            "failures or overreads."
+reference "OpenSSL CVE-2011-4577"
+
+ca resource-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Malformed AS Resources CA"
+  extension 1.3.6.1.5.5.7.1.8 critical der { SEQUENCE {} }
+}
+
+cert leaf issued-by resource-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

@@ -1,0 +1,16 @@
+expected valid-rfc5280
+description "domainComponent attributes in directoryName constraints MUST compare"
+            "case-insensitively under RFC 5280 Section 7.3."
+reference "RFC 5280 7.1"
+reference "RFC 5280 7.3"
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Domain Component Constraint CA"
+  name-constraints {
+    permitted { dirname "DC=example,DC=com" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "DC=EXAMPLE,DC=COM,CN=Leaf"
+}

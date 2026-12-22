@@ -1,0 +1,21 @@
+expected invalid
+description "RFC 5280 4.2.1.10 requires that at least one of permittedSubtrees or"
+            "excludedSubtrees be present, and that any present sequence be non-empty. A"
+            "nameConstraints SEQUENCE { [0] SEQUENCE {} [1] SEQUENCE {} } violates the (1..MAX)"
+            "constraint on GeneralSubtrees twice over and must be rejected."
+reference "RFC 5280 4.2.1.10"
+note "Distinct decode path from `empty-name-constraints-extension-invalid` (SEQUENCE {}) and"
+     "`permitted-subtrees-empty-invalid` (single [0] {} only)."
+
+ca empty-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Both Empty Subtrees CA"
+  name-constraints {
+    permitted {}
+    excluded {}
+  }
+}
+
+cert leaf issued-by empty-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

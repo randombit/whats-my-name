@@ -1,0 +1,31 @@
+expected invalid
+description "permittedSubtrees rfc822Name is 'example.com' (host-form constraint matching any"
+            "mailbox at example.com). The leaf has no SAN; its subject DN carries the legacy"
+            "PKCS#9 emailAddress attribute (OID 1.2.840.113549.1.9.1, IA5String) whose value is"
+            "'not@an@email.example.com' — two unquoted '@' characters in one address. RFC 5321"
+            "mandates exactly one '@' in a mailbox; the address is malformed and the leaf must"
+            "be rejected. A validator that parses by 'split at the rightmost @' would extract"
+            "domain='example.com' (matches constraint) and accept; one that parses by 'split at"
+            "the leftmost @' would extract domain='an@email.example.com' (doesn't match,"
+            "malformed); one that gives up on syntax error rejects cleanly."
+reference "RFC 5280 4.2.1.6 (legacy emailAddress attribute interpretation)"
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5321 4.1.2"
+reference "BoringSSL 1616d692 — crypto/x509 nc_email: sync to libpki's logic"
+note "Companion to email-multiple-at-raw-san-invalid (SAN side). This case routes through the"
+     "§4.2.1.10 directive that rfc822Name constraints apply to the subject DN emailAddress"
+     "attribute when there's no SAN — the same fallback path where Go and Rust already silently"
+     "no-op (email-pkcs9-dn-embedded-nul-evades-constraint-invalid). Constructed via"
+     "subject_der_ascii2der because cryptography rejects multi-@ in an IA5String email"
+     "attribute."
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Multi-At DN CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Multi-At DN Leaf,EMAIL=not@an@email.example.com"
+}

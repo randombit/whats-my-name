@@ -1,0 +1,20 @@
+expected valid
+description "A leaf with no SAN and a non-hostname CN must be accepted under a permitted DNS"
+            "subtree: the CN is not a DNS-form name and so the DNS constraint has no SAN or"
+            "DNS-fallback name to check."
+reference "Go name_constraints_test \"no SANs and non-hostname CN is accepted in constrained"
+          "chain\""
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Non-Hostname CN CA"
+  name-constraints {
+    permitted {
+      dns "foo.com"
+      dns ".foo.com"
+    }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Leaf Friendly Name"
+}

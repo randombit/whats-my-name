@@ -1,0 +1,18 @@
+expected invalid-go-dnsname
+description "For Go DNS name verification, excluding foo.example.com must also block a wildcard"
+            "SAN that could match it, such as *.example.com."
+reference "Go CVE-2025-61727"
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Exclusion CA"
+  name-constraints {
+    excluded { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Leaf"
+  san { dns "*.example.com" }
+}

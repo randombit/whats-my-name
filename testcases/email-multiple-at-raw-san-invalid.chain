@@ -1,0 +1,17 @@
+expected invalid
+description "A raw rfc822Name SAN with multiple unescaped @ characters is malformed and should"
+            "not be parsed ambiguously."
+reference "RFC 5280 4.2.1.6"
+reference "https://github.com/golang/go/commit/62caa6db3d1f"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Raw Mail CA"
+  name-constraints {
+    permitted { email "example.net" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=Multiple At Leaf"
+  san { email "admin@example.com@example.net" }
+}

@@ -1,0 +1,18 @@
+expected invalid
+description "Name constraints are skipped for non-final self-issued certificates, but MUST be"
+            "applied when the self-issued certificate is the final target."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 6.1.3(b)"
+reference "RFC 5280 6.1.3(c)"
+
+ca final-name-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Final Self Issued Name"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by final-name-ca {
+  subject "C=US,O=NC Tests,CN=Final Self Issued Name"
+  san { dns "outside.example.net" }
+}

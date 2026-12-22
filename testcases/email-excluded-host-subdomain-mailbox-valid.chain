@@ -1,0 +1,31 @@
+expected valid
+description "The constrained CA excludes the bare rfc822 host example.com (no leading dot). The"
+            "leaf has an rfc822 SAN user@mail.example.com, a mailbox whose host is a SUBDOMAIN"
+            "of the excluded host. Per RFC 5280 4.2.1.10, a host-form rfc822Name constraint"
+            "matches only mailboxes whose host part equals the constraint; matching an entire"
+            "domain (including sub-domains) requires the leading-dot form (.example.com)."
+            "mail.example.com does not equal example.com, so the mailbox is not within the"
+            "excluded subtree and the chain is valid. Validators that treat an excluded bare"
+            "host as also excluding sub-domain mailboxes reject it."
+reference "RFC 5280 4.2.1.10 (rfc822Name: host form matches the host; leading-dot form matches"
+          "the domain)"
+note "Mirror of the permitted-side case email-permitted-host-subdomain-invalid (permit"
+     "example.com, leaf alice@mail.example.com -> reject). Together the two cases expose an"
+     "asymmetry: botan and rust treat a bare rfc822 host as exact-host-only when matching"
+     "permittedSubtrees (so they reject the permitted sub-domain) but as a whole subtree when"
+     "matching excludedSubtrees (so they reject this excluded sub-domain), which is internally"
+     "inconsistent."
+note "Observed split: botan, go and rust reject (excluded host over-matches the sub-domain);"
+     "the remaining validators accept."
+
+ca excluded-email-host-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Excluded Email Host CA"
+  name-constraints {
+    excluded { email "example.com" }
+  }
+}
+
+cert leaf issued-by excluded-email-host-ca {
+  subject ""
+  san { email "user@mail.example.com" }
+}

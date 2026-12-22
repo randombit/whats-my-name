@@ -1,0 +1,20 @@
+expected invalid-go-dnsname
+description "A deep wildcard SAN whose every expansion is inside an excluded subtree must be"
+            "rejected: *.bar.foo.example.com expands only to names under the excluded"
+            "foo.example.com."
+reference "Go name_constraints_test \"subdomain excluded constraints preclude far inner"
+          "wildcard names\""
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Inner Exclude CA"
+  name-constraints {
+    excluded { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Inner Excluded Leaf"
+  san { dns "*.bar.foo.example.com" }
+}

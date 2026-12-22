@@ -1,0 +1,23 @@
+expected invalid
+description "Permitted subtrees from multiple CAs are intersected; disjoint DNS subtrees"
+            "produce an empty permitted set."
+reference "RFC 5280 6.1.4(g)"
+
+ca ca-one issued-by root {
+  subject "C=US,O=NC Tests,CN=First Constrained CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+ca ca-two issued-by ca-one {
+  subject "C=US,O=NC Tests,CN=Second Constrained CA"
+  name-constraints {
+    permitted { dns "example.net" }
+  }
+}
+
+cert leaf issued-by ca-two {
+  subject ""
+  san { dns "www.example.com" }
+}

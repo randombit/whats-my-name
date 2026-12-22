@@ -1,0 +1,15 @@
+expected invalid
+description "A directoryName excluded subtree must reject a leaf whose subject DN falls inside"
+            "the subtree."
+reference "RFC 5280 4.2.1.10"
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN Excl Inside CA"
+  name-constraints {
+    excluded { dirname "C=US,O=Excluded Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Excluded Corp,CN=Alice"
+}

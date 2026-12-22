@@ -1,0 +1,19 @@
+expected invalid
+description "excludedSubtrees directoryName is C=US,O=Example+OU=Engineering (a multi-AVA RDN)."
+            "The leaf's subject begins with exactly that multi-AVA RDN sequence and adds a CN"
+            "below it. The leaf is inside the excluded subtree and must be rejected."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+note "Mirrors dn-multi-ava-rdn-match-valid but flipped from permitted to excluded so the"
+     "multi-AVA structural match is exercised on the rejection path."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Multi-AVA Excluded CA"
+  name-constraints {
+    excluded { dirname "C=US,O=Example+OU=Engineering" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Example+OU=Engineering,CN=Alice"
+}

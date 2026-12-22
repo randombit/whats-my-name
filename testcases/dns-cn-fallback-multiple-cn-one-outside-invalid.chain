@@ -1,0 +1,17 @@
+expected invalid-openssl-cn-fallback
+description "When there is no SAN, every CN that looks like a DNS name should be checked"
+            "against an active DNS permit. Two CN attributes, one inside the subtree and one"
+            "outside, must reject under CN-fallback semantics."
+reference "RFC 5280 4.2.1.10"
+note "DNS CN fallback is not part of RFC 5280; behavior is implementation-defined."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Multi-CN Fallback CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,CN=www.example.com,CN=host.example.net,O=NC Tests"
+}

@@ -1,0 +1,15 @@
+expected valid
+description "DNS name constraint matching is case insensitive on labels."
+reference "RFC 5280 7.2"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS Constrained CA"
+  name-constraints {
+    permitted { dns "EXAMPLE.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "WWW.example.COM" }
+}

@@ -1,0 +1,23 @@
+expected valid
+description "Permitted subtrees from multiple CA certificates are intersected; example.com"
+            "intersected with sub.example.com narrows to sub.example.com."
+reference "RFC 5280 6.1.4(g)"
+
+ca wide-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wide DNS CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+ca narrow-ca issued-by wide-ca {
+  subject "C=US,O=NC Tests,CN=Narrow DNS CA"
+  name-constraints {
+    permitted { dns "sub.example.com" }
+  }
+}
+
+cert leaf issued-by narrow-ca {
+  subject ""
+  san { dns "www.sub.example.com" }
+}

@@ -1,0 +1,20 @@
+expected valid-rfc4985
+description "RFC 4985 §2: 'The Service is case insensitive.' A permittedSubtrees SRVName"
+            "constraint of _mail must therefore be satisfied by an SRVName SAN whose service"
+            "component differs only in letter case (_MAIL.example.com)."
+reference "RFC 4985 2"
+reference "RFC 4985 4"
+note "A strict octet-for-octet matcher would reject this chain. A conforming RFC 4985 validator"
+     "must accept it; that asymmetry is the differential signal."
+
+ca srv-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=SRVName Case CA"
+  name-constraints {
+    permitted { othername 1.3.6.1.5.5.7.8.7 ia5 "_mail" }
+  }
+}
+
+cert leaf issued-by srv-ca {
+  subject "C=US,O=NC Tests,CN=SRVName Case Leaf"
+  san { othername 1.3.6.1.5.5.7.8.7 ia5 "_MAIL.example.com" }
+}

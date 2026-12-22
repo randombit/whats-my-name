@@ -1,0 +1,20 @@
+expected reject-if-unsupported
+description "permittedSubtrees with a single x400Address ([3]) entry on a critical NC"
+            "extension. Validators that treat x400 as an unknown name-constraint form should"
+            "fail-close."
+reference "RFC 5280 4.2.1.10"
+note "Raw DER: NC SEQUENCE { permittedSubtrees [0] { GeneralSubtree { base x400Address [3] {"
+     "SEQUENCE {} } } } }. The cryptography library does not encode x400Address, so the"
+     "extension is injected via unknown_extensions."
+
+ca x400-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=x400Address Constraint CA"
+  name-constraints {
+    permitted { der { [3] { SEQUENCE {} } } }
+  }
+}
+
+cert leaf issued-by x400-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

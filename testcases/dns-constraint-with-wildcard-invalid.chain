@@ -1,0 +1,17 @@
+expected invalid
+description "permittedSubtrees DNS *.example.com (a wildcard label in the constraint base) is"
+            "not a valid DNS-form constraint per RFC 5280 and should be rejected at extension"
+            "decode or factory-validation time."
+reference "RFC 5280 4.2.1.10"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Constraint CA"
+  name-constraints {
+    permitted { dns "*.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

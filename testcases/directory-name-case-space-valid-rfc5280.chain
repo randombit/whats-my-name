@@ -1,0 +1,21 @@
+expected valid-rfc5280
+description "DirectoryName matching requires case folding and insignificant-space handling for"
+            "PrintableString/UTF8String attributes."
+reference "RFC 5280 7.1"
+note "This case is useful for finding implementations that incorrectly use binary DN comparison"
+     "for name constraints."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Directory Constrained CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject {
+    c "US"
+    o "  example corp  "    # leading/trailing spaces are insignificant
+    cn "Alice"
+  }
+}

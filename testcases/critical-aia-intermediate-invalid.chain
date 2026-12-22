@@ -1,0 +1,15 @@
+expected invalid
+description "A critical AIA extension is known but not processed as a critical path-validation"
+            "requirement and should be rejected."
+reference "RFC 5280 6.1.4(o)"
+reference "https://github.com/golang/go/issues/65085"
+
+ca critical-aia-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Critical AIA CA"
+  extension 1.3.6.1.5.5.7.1.1 critical der { SEQUENCE {} }
+}
+
+cert leaf issued-by critical-aia-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

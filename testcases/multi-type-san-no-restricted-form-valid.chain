@@ -1,0 +1,19 @@
+expected valid
+description "Permitted DNS only, with a leaf whose SAN contains only IP entries. Without any"
+            "DNS entry to check and without an IP restriction, the chain validates."
+reference "RFC 5280 4.2.1.10"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS Permit IP SAN CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san {
+    ip 10.0.0.1
+    ip 10.0.0.2
+  }
+}

@@ -1,0 +1,19 @@
+expected valid-go-dnsname
+description "A single-label excluded constraint such as com must not overmatch and reject"
+            "unrelated wildcard SANs by stripping labels too aggressively."
+reference "https://github.com/golang/go/issues/76935"
+reference "https://github.com/golang/go/issues/77323"
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Single Label CA"
+  name-constraints {
+    excluded { dns "com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Leaf"
+  san { dns "*.example.net" }
+}

@@ -1,0 +1,38 @@
+expected invalid
+description "The intermediate CA carries TWO nameConstraints extensions (OID 2.5.29.30). The"
+            "first (emitted normally) permits dNSName example.com; the second (appended via"
+            "raw_extensions, so it bypasses the de-duplication cryptography's builder enforces)"
+            "excludes dNSName www.example.com. The leaf SAN is www.example.com. RFC 5280 4.2"
+            "says a certificate MUST NOT include more than one instance of a particular"
+            "extension, so a conforming validator must reject the certificate outright."
+            "Implementations that tolerate the duplicate diverge by which copy they honor: a"
+            "take-first parser sees only the permit (example.com covers www.example.com) and"
+            "accepts; a take-last or merge-both parser sees the exclude and rejects. Accepting"
+            "reveals a parser that silently honors only the first extension, which lets a"
+            "permissive first nameConstraints mask a restrictive second one."
+reference "RFC 5280 4.2 (a certificate MUST NOT include more than one instance of a particular"
+          "extension)"
+reference "RFC 5280 4.2.1.10"
+note "Exercises the raw_extensions hatch: cryptography's CertificateBuilder rejects two"
+     "extensions with the same OID, so the duplicate is spliced into the [3] extensions"
+     "SEQUENCE at the DER level after signing, then re-signed."
+note "value_hex 3015a1133011820f7777772e6578616d706c652e636f6d = NameConstraints {"
+     "excludedSubtrees [1] { SEQUENCE { dNSName 'www.example.com' } } }; _assemble_extension"
+     "wraps it in the extnValue OCTET STRING."
+note "First extension in DER order is the permit (cryptography-emitted); the appended exclude"
+     "is last."
+
+ca dup-nc-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Duplicate NC CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+  name-constraints {
+    excluded { dns "www.example.com" }
+  }
+}
+
+cert leaf issued-by dup-nc-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

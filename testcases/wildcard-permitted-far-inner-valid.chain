@@ -1,0 +1,20 @@
+expected valid-go-dnsname
+description "A wildcard SAN deep inside the permitted subtree (*.bar.foo.example.com under"
+            "foo.example.com) is accepted because every expansion stays inside the permitted"
+            "subtree."
+reference "Go name_constraints_test \"far inner wildcard names are matched by subdomain"
+          "permitted constraints\""
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Inner Permit CA"
+  name-constraints {
+    permitted { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Far Inner Leaf"
+  san { dns "*.bar.foo.example.com" }
+}

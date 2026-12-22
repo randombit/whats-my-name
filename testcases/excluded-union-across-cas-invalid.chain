@@ -1,0 +1,23 @@
+expected invalid
+description "Excluded subtrees from multiple CA certificates are unioned; a later excluded"
+            "subtree must still reject the leaf."
+reference "RFC 5280 6.1.4(g)"
+
+ca first-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=First Excluding CA"
+  name-constraints {
+    excluded { dns "evil.example.com" }
+  }
+}
+
+ca second-ca issued-by first-ca {
+  subject "C=US,O=NC Tests,CN=Second Excluding CA"
+  name-constraints {
+    excluded { dns "bad.example.com" }
+  }
+}
+
+cert leaf issued-by second-ca {
+  subject ""
+  san { dns "www.bad.example.com" }
+}

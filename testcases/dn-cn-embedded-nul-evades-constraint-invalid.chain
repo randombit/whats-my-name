@@ -1,0 +1,31 @@
+expected invalid
+description "permittedSubtrees directoryName is C=US,O=Example,CN=honest.example.com. The leaf"
+            "subject's CN contains a NUL byte followed by an attacker-chosen suffix (the bytes"
+            "of 'honest.example.com', then 00, then 'evil.example.com'). RFC 5280 7.1 requires"
+            "comparison of the full Unicode value, so the leaf's CN is not equal to the"
+            "constraint's CN and the leaf must be rejected as outside the permitted subtree."
+            "Implementations that treat the CN as a C string and truncate at the NUL will see"
+            "the prefix 'honest.example.com' and incorrectly accept."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+reference "CVE-2009-2408"
+reference "DEFCON 17 (Marlinspike) 'Null Prefix Attacks Against SSL/TLS Certificates'"
+note "The CN is constructed via subject_der_ascii2der to keep the NUL byte unambiguous in the"
+     "source. The attack vector is real: TLS stacks that fed the CN through C string APIs have"
+     "shipped this bug (Mozilla NSS, GnuTLS, others). For name-constraint validation, the"
+     "equivalent risk is a constraint comparator that uses strcmp/strncmp."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN NUL-Smuggle CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example,CN=honest.example.com" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject {
+    c "US"
+    o "Example"
+    cn "honest.example.com\x00evil.example.com"
+  }
+}

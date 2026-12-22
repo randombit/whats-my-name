@@ -1,0 +1,20 @@
+expected valid-rfc4985
+description "RFC 4985 §4: an SRVName constraint with only a DNS name part (example.com - no"
+            "_Service prefix) permits any SRVName SAN whose DNS part falls under that subtree."
+            "The matching rule is the same left-hand-side label-addition rule used for dNSName."
+            "A SAN of _mail.example.com therefore satisfies the permit example.com."
+reference "RFC 4985 4"
+note "RFC 4985 §4: 'If the restriction has an absent service name, then that restriction is"
+     "satisfied by any SRVName that matches the domain part of the restriction.'"
+
+ca srv-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=SRVName DNS Only CA"
+  name-constraints {
+    permitted { othername 1.3.6.1.5.5.7.8.7 ia5 "example.com" }
+  }
+}
+
+cert leaf issued-by srv-ca {
+  subject "C=US,O=NC Tests,CN=SRVName DNS Only Leaf"
+  san { othername 1.3.6.1.5.5.7.8.7 ia5 "_mail.example.com" }
+}

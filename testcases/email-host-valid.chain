@@ -1,0 +1,16 @@
+expected valid
+description "An rfc822Name constraint without a leading dot matches a mailbox at that host."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.5"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Mail Constrained CA"
+  name-constraints {
+    permitted { email "example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "alice@example.com" }
+}

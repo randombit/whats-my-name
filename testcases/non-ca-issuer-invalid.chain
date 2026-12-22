@@ -1,0 +1,17 @@
+expected invalid
+description "A certificate without CA basicConstraints and keyCertSign must not be accepted as"
+            "an issuer."
+reference "RFC 5280 6.1.4(k)"
+reference "RFC 5280 6.1.4(n)"
+reference "OpenSSL CVE-2021-3450"
+reference "OpenSSL CVE-2015-1793"
+
+cert not-a-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Not A CA"
+  san { dns "not-a-ca.example.com" }
+}
+
+cert leaf issued-by not-a-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

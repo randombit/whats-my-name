@@ -1,0 +1,18 @@
+expected valid-go-dnsname
+description "Excluding foo.example.com must not overmatch and reject a wildcard SAN for a"
+            "sibling subtree such as *.bar.example.com."
+reference "https://github.com/golang/go/issues/77968"
+note "RFC 5280 does not define wildcard SAN semantics; this targets Go's application DNS-ID"
+     "name-constraint behavior."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Wildcard Cross Subtree CA"
+  name-constraints {
+    excluded { dns "foo.example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Wildcard Leaf"
+  san { dns "*.bar.example.com" }
+}

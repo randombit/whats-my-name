@@ -1,0 +1,17 @@
+expected invalid
+description "A leading-dot DNS subtree should not match the apex name."
+reference "https://github.com/openssl/openssl/commit/8fb2c9922a"
+reference "https://github.com/golang/go/issues/16347"
+reference "https://github.com/golang/go/issues/14833"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Leading Dot DNS CA"
+  name-constraints {
+    permitted { dns ".example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "example.com" }
+}

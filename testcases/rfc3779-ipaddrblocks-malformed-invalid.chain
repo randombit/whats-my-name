@@ -1,0 +1,14 @@
+expected invalid-resource-extension
+description "A malformed RFC 3779 IPAddrBlocks extension should be rejected without assertion"
+            "failures or overreads."
+reference "OpenSSL CVE-2017-3735"
+
+ca resource-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Malformed IP Resources CA"
+  extension 1.3.6.1.5.5.7.1.7 critical der { SEQUENCE {} }
+}
+
+cert leaf issued-by resource-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

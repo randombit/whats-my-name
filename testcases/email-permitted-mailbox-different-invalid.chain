@@ -1,0 +1,18 @@
+expected invalid
+description "A mailbox-form rfc822Name permitted constraint must reject any other mailbox"
+            "(different local-part) at the same domain."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.5"
+reference "Botan name_constraint_email/permitted_mailbox"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Permitted Mailbox CA"
+  name-constraints {
+    permitted { email "alice@example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject ""
+  san { email "bob@example.com" }
+}

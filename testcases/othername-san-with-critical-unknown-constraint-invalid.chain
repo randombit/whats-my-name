@@ -1,0 +1,27 @@
+expected invalid
+description "Identical chain to `othername-san-with-noncritical-unknown-constraint-invalid`"
+            "except the nameConstraints extension is marked critical. The leaf has an otherName"
+            "SAN whose OID matches the constraint, so by RFC 5280 4.2.1.10 the form is present"
+            "and the constraint applies; the only safe default for an unknown-semantics"
+            "constraint form is to reject. Any verifier that returns a different verdict"
+            "between this chain and its non-critical sibling is treating extension criticality"
+            "as the hinge - which is incorrect per RFC 5280 4.2 (criticality affects only"
+            "verifiers that don't recognize the extension at all)."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 4.2"
+note "Companion to `othername-san-with-noncritical-unknown-constraint-invalid`. Differential"
+     "between the two is itself the signal: both chains must reach the same verdict because"
+     "both have the same SAN-form-present rule applying to the same unknown-semantics"
+     "constraint."
+
+ca opaque-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Critical Unknown OtherName CA"
+  name-constraints {
+    permitted { othername 1.2.3.4.5.7 ia5 "opaque" }
+  }
+}
+
+cert leaf issued-by opaque-ca {
+  subject "C=US,O=NC Tests,CN=Critical Unknown OtherName Leaf"
+  san { othername 1.2.3.4.5.7 ia5 "opaque" }
+}

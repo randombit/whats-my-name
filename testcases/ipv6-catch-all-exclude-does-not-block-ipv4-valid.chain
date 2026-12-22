@@ -1,0 +1,19 @@
+expected valid
+description "An IPv6 catch-all excluded subtree (::/0) combined with an IPv4 permitted subtree"
+            "(1.2.3.0/24) must not exclude an IPv4 SAN that lies inside the IPv4 permit."
+            "iPAddress constraints are per-address-family."
+reference "RFC 5280 4.2.1.10"
+reference "Go name_constraints_test \"IPv6 exclusion does not exclude all IPv4\""
+
+ca ip-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=IPv6 Catch-All Exclude CA"
+  name-constraints {
+    permitted { ip 1.2.3.0/24 }
+    excluded { ip ::/0 }
+  }
+}
+
+cert leaf issued-by ip-ca {
+  subject ""
+  san { ip 1.2.3.4 }
+}

@@ -1,0 +1,16 @@
+expected valid
+description "URI host matching for name constraints is case-insensitive after host"
+            "normalization."
+reference "RFC 5280 7.4"
+
+ca uri-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=URI Host Case CA"
+  name-constraints {
+    permitted { uri "EXAMPLE.com" }
+  }
+}
+
+cert leaf issued-by uri-ca {
+  subject ""
+  san { uri "HTTPS://Example.COM/path" }
+}

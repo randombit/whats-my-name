@@ -1,0 +1,18 @@
+expected invalid-rfc4985
+description "RFC 4985 §4 + RFC 5280 §4.2.1.10: an excludedSubtrees SRVName constraint with a"
+            "service-only form (_mail) excludes ANY SRVName whose service name matches,"
+            "regardless of the DNS part. A SAN of _mail.example.com is therefore excluded."
+reference "RFC 4985 4"
+reference "RFC 5280 4.2.1.10"
+
+ca srv-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=SRVName Excluded CA"
+  name-constraints {
+    excluded { othername 1.3.6.1.5.5.7.8.7 ia5 "_mail" }
+  }
+}
+
+cert leaf issued-by srv-ca {
+  subject "C=US,O=NC Tests,CN=SRVName Excluded Leaf"
+  san { othername 1.3.6.1.5.5.7.8.7 ia5 "_mail.example.com" }
+}

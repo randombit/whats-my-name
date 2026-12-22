@@ -1,0 +1,15 @@
+expected invalid
+description "Unknown critical extensions on intermediate certificates must be rejected during"
+            "path validation, not just on leaves."
+reference "RFC 5280 6.1.4(o)"
+reference "https://github.com/golang/go/commit/755742399490"
+
+ca critical-ext-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Unknown Critical Extension CA"
+  extension 1.2.3.4.999 critical der { NULL {} }
+}
+
+cert leaf issued-by critical-ext-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

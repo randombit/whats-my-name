@@ -1,0 +1,15 @@
+expected valid
+description "A subject DN below a constrained directoryName subtree is valid."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 5280 7.1"
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Directory Constrained CA"
+  name-constraints {
+    permitted { dirname "C=US,O=Example Corp" }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Example Corp,CN=Alice"
+}

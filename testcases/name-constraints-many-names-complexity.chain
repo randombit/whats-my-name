@@ -1,0 +1,51 @@
+expected invalid
+description "A moderate many-SAN/many-constraint chain exercises nested-loop name-constraint"
+            "complexity limits while still being small enough for routine tests."
+reference "https://github.com/openssl/openssl/commit/329a004f78"
+reference "https://github.com/golang/go/commit/12d437c09a2e"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Complexity DNS CA"
+  name-constraints {
+    permitted {
+      dns "a.example.com"
+      dns "b.example.com"
+      dns "c.example.com"
+      dns "d.example.com"
+      dns "e.example.com"
+      dns "f.example.com"
+      dns "g.example.com"
+      dns "h.example.com"
+      dns "i.example.com"
+      dns "j.example.com"
+      dns "k.example.com"
+      dns "l.example.com"
+    }
+    excluded {
+      dns "blocked-a.example.com"
+      dns "blocked-b.example.com"
+      dns "blocked-c.example.com"
+      dns "blocked-d.example.com"
+      dns "blocked-e.example.com"
+      dns "blocked-f.example.com"
+    }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Complexity Leaf"
+  san {
+    dns "one.a.example.com"
+    dns "two.b.example.com"
+    dns "three.c.example.com"
+    dns "four.d.example.com"
+    dns "five.e.example.com"
+    dns "six.f.example.com"
+    dns "seven.g.example.com"
+    dns "eight.h.example.com"
+    dns "nine.i.example.com"
+    dns "ten.j.example.com"
+    dns "eleven.k.example.com"
+    dns "twelve.blocked-a.example.com"
+  }
+}

@@ -1,0 +1,67 @@
+expected valid
+description "A constraint with many excluded DNS subtrees and a leaf with many SANs, all of"
+            "them outside every excluded entry. The N*M check count stays well under typical"
+            "implementation limits."
+reference "RFC 5280 4.2.1.10"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Many Excluded CA"
+  name-constraints {
+    excluded {
+      dns "bad00.example"
+      dns "bad01.example"
+      dns "bad02.example"
+      dns "bad03.example"
+      dns "bad04.example"
+      dns "bad05.example"
+      dns "bad06.example"
+      dns "bad07.example"
+      dns "bad08.example"
+      dns "bad09.example"
+      dns "bad10.example"
+      dns "bad11.example"
+      dns "bad12.example"
+      dns "bad13.example"
+      dns "bad14.example"
+      dns "bad15.example"
+      dns "bad16.example"
+      dns "bad17.example"
+      dns "bad18.example"
+      dns "bad19.example"
+      dns "bad20.example"
+      dns "bad21.example"
+      dns "bad22.example"
+      dns "bad23.example"
+      dns "bad24.example"
+      dns "bad25.example"
+      dns "bad26.example"
+      dns "bad27.example"
+      dns "bad28.example"
+      dns "bad29.example"
+      dns "bad30.example"
+      dns "bad31.example"
+    }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san {
+    dns "ok00.example"
+    dns "ok01.example"
+    dns "ok02.example"
+    dns "ok03.example"
+    dns "ok04.example"
+    dns "ok05.example"
+    dns "ok06.example"
+    dns "ok07.example"
+    dns "ok08.example"
+    dns "ok09.example"
+    dns "ok10.example"
+    dns "ok11.example"
+    dns "ok12.example"
+    dns "ok13.example"
+    dns "ok14.example"
+    dns "ok15.example"
+  }
+}

@@ -1,0 +1,33 @@
+expected invalid
+description "The leaf carries two identical copies of an unrecognized non-critical extension"
+            "(OID 1.2.3.4.5). The name constraints (the issuing CA permits dNSName example.com)"
+            "are satisfied by the leaf SAN www.example.com, so the only defect is the duplicate"
+            "extension. RFC 5280 4.2 says a certificate MUST NOT include more than one instance"
+            "of a particular extension, with no exception for unrecognized or non-critical"
+            "extensions, so a conforming validator must reject. Validators that reject any"
+            "duplicate extension OID reject; validators that only enforce uniqueness for"
+            "extensions they recognize (or that de-duplicate silently) accept."
+reference "RFC 5280 4.2 (a certificate MUST NOT include more than one instance of a particular"
+          "extension)"
+note "Requires the raw_extensions hatch: cryptography's CertificateBuilder dedups by OID, so"
+     "both copies are spliced into the [3] extensions SEQUENCE at the DER level after signing"
+     "and the cert is re-signed."
+note "Companion to the recognized-extension duplicates (duplicate nameConstraints / SAN /"
+     "basicConstraints), which every validator rejects uniformly; the divergence appears only"
+     "for an unrecognized OID."
+note "Observed split: openssl, awslc, rust, dotnet and wolfssl accept; libressl, boringssl,"
+     "botan, gnutls, go, java and pyca reject."
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DNS Constrained CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject ""
+  san { dns "www.example.com" }
+  extension 1.2.3.4.5 der { NULL {} }
+  extension 1.2.3.4.5 der { NULL {} }
+}

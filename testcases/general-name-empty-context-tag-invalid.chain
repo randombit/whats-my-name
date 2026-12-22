@@ -1,0 +1,20 @@
+expected invalid
+description "permittedSubtrees with a zero-length context-specific GeneralName ([2] IMPLICIT"
+            "IA5String, 0 bytes) should be rejected at GeneralName decode time on validators"
+            "that treat empty IA5 as malformed."
+reference "RFC 5280 4.2.1.6"
+reference "RFC 5280 4.2.1.10"
+note "Raw DER: NC SEQUENCE { permitted [0] { GeneralSubtree { base [2] '' } } }. See"
+     "empty-dns-* corpus entries for the policy fork."
+
+ca decode-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Empty CTX Tag CA"
+  name-constraints {
+    permitted { dns "" }
+  }
+}
+
+cert leaf issued-by decode-ca {
+  subject ""
+  san { dns "www.example.com" }
+}

@@ -1,0 +1,17 @@
+expected invalid
+description "A DNS SAN with a wildcard in a non-leftmost label (foo.*.example.com) is not a"
+            "valid DNS-ID and should be rejected."
+reference "RFC 5280 4.2.1.6"
+reference "RFC 6125"
+
+ca dns-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Middle-Wildcard CA"
+  name-constraints {
+    permitted { dns "example.com" }
+  }
+}
+
+cert leaf issued-by dns-ca {
+  subject "C=US,O=NC Tests,CN=Middle-Wildcard Leaf"
+  san { dns "foo.*.example.com" }
+}

@@ -1,0 +1,18 @@
+expected invalid
+description "A SmtpUTF8Mailbox otherName SAN that exactly matches the local-part and domain of"
+            "a mailbox-form rfc822Name excluded constraint must be rejected."
+reference "RFC 5280 4.2.1.10"
+reference "RFC 9598"
+reference "Botan name_constraint_smtp_utf8_exclude/mailbox_exact"
+
+ca mail-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Mailbox Exact Exclude CA"
+  name-constraints {
+    excluded { email "alice@example.com" }
+  }
+}
+
+cert leaf issued-by mail-ca {
+  subject "C=US,O=NC Tests,CN=SmtpUtf8 Excluded Leaf"
+  san { othername 1.3.6.1.5.5.7.8.9 utf8 "alice@example.com" }
+}

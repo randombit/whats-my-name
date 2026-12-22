@@ -1,0 +1,17 @@
+expected invalid
+description "A URI excluded subtree must reject a leaf whose URI SAN host falls inside the"
+            "subtree."
+reference "RFC 5280 4.2.1.10"
+reference "Botan name_constraint_uri/excluded"
+
+ca uri-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=URI Excluded CA"
+  name-constraints {
+    excluded { uri ".example.com" }
+  }
+}
+
+cert leaf issued-by uri-ca {
+  subject ""
+  san { uri "https://www.example.com/path" }
+}

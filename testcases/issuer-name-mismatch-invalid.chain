@@ -1,0 +1,15 @@
+expected invalid
+description "A child certificate's issuer DN must match the candidate issuer certificate's"
+            "subject DN even when the signature verifies with that key."
+reference "RFC 5280 6.1.3(a)"
+reference "https://github.com/golang/go/issues/14955"
+
+ca real-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Real Issuer CA"
+}
+
+cert leaf issued-by real-ca {
+  subject ""
+  issuer-name "C=US,O=NC Tests,CN=Wrong Issuer CA"
+  san { dns "www.example.com" }
+}

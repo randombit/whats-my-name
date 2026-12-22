@@ -1,0 +1,27 @@
+expected valid-rfc5280
+description "The permitted directoryName constraint encodes the O attribute value as a"
+            "PrintableString, the leaf encodes the same character data as a UTF8String. RFC"
+            "5280 7.1 requires implementations to compare AttributeTypeAndValue with the LDAP"
+            "string preparation algorithm, which transcodes PrintableString, UTF8String,"
+            "BMPString, etc. to Unicode before comparison; the two values are byte-different"
+            "but Unicode-equal, so the leaf must be considered inside the subtree."
+reference "RFC 5280 7.1"
+reference "RFC 4518 (StringPrep for Internationalized Strings)"
+note "Useful for finding implementations that compare AttributeTypeAndValue by raw DER bytes"
+     "(tag + length + value) instead of folding the string-type tag away."
+
+ca dir-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=DN String-Form CA"
+  name-constraints {
+    permitted {
+      dirname {
+        c printable "US"
+        o printable "Example Corp"
+      }
+    }
+  }
+}
+
+cert leaf issued-by dir-ca {
+  subject "C=US,O=Example Corp,CN=Alice"
+}

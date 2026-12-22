@@ -1,0 +1,14 @@
+expected invalid-with-policy-processing
+description "A malformed certificatePolicies extension on the leaf should surface as invalid"
+            "when policy processing is enabled."
+reference "OpenSSL CVE-2023-0465"
+
+ca policy-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Policy CA"
+}
+
+cert leaf issued-by policy-ca {
+  subject ""
+  san { dns "www.example.com" }
+  extension 2.5.29.32 der { SEQUENCE {} }
+}
