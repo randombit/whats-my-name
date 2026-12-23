@@ -286,9 +286,14 @@ def run_dotnet(dotnet_cli: Path, leaf: Path, root: Path, untrusted: list[Path]) 
 
 
 def run_java(java_cli: Path, leaf: Path, root: Path, untrusted: list[Path]) -> tuple[bool, str]:
-    """Run the local java-verify helper (PKIX CertPathValidator). Returns (validated, output)."""
+    """Run the local java-verify helper (PKIX CertPathValidator). Returns (validated, output).
+
+    CertPathValidator does no path building: it checks the certificates in
+    the order given, target first. `untrusted` runs from the root side down,
+    so pass it reversed (leaf-side first), as run_wolfssl does.
+    """
     args = [str(java_cli), "--ca", str(root)]
-    for u in untrusted:
+    for u in reversed(untrusted):
         args += ["--intermediate", str(u)]
     args.append(str(leaf))
     r = subprocess.run(args, capture_output=True, text=True)
