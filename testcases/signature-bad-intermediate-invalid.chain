@@ -1,0 +1,17 @@
+expected invalid
+description "The intermediate CA's signature does not verify under the trust anchor's key. The"
+            "leaf is correctly signed by the intermediate, so only the CA's signature is wrong."
+reference "RFC 5280 6.1.3(a)(1)"
+note "From Botan: x509/nist test02 (invalid CA signature), BSI CERT_PATH_CRYPT_01, and"
+     "x509/sig_verify_order. The last bit of the signature value is flipped; the signature is"
+     "still well-formed DER."
+
+ca bad-sig-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Bad Signature CA"
+  corrupt-signature
+}
+
+cert leaf issued-by bad-sig-ca {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

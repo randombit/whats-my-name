@@ -1,0 +1,23 @@
+expected valid
+description "The trust anchor is a version 1 certificate with no extensions. The anchor is an input,"
+            "so the requirement that intermediate CAs prove their CA status with basicConstraints"
+            "does not apply to it."
+reference "RFC 5280 6.1.1(d)"
+reference "RFC 5280 6.1.4(k)"
+note "From Botan: x509/misc/v1ca (the VeriSign Class 3 G3 v1 root). This case brings its own"
+     "trust anchor in place of the shared root."
+
+anchor v1-root {
+  subject "C=US,O=NC Tests,CN=Version 1 Root"
+  version v1
+  omit all
+}
+
+ca int issued-by v1-root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

@@ -1,0 +1,18 @@
+expected invalid
+description "The TBSCertificate's signature field names ecdsa-with-SHA224, which differs from the"
+            "outer signatureAlgorithm. The signature is valid under the outer algorithm, so only"
+            "validators that compare the two fields reject it."
+reference "RFC 5280 4.1.1.2"
+reference "RFC 5280 4.1.2.3"
+note "From Botan: BSI CERT_PATH_COMMON_03. chaingen never signs with SHA-224, so the two fields"
+     "differ whatever --key-type or --hash the corpus is generated with."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  tbs-signature-algorithm der { SEQUENCE { OBJECT_IDENTIFIER { 1.2.840.10045.4.3.1 } } }
+}

@@ -1,0 +1,17 @@
+expected invalid
+description "The leaf is a version 1 certificate with issuerUniqueID and subjectUniqueID, which"
+            "only version 2 and 3 certificates may have. It has no extensions."
+reference "RFC 5280 4.1.2.8"
+note "From Botan: x509/v2-in-v1."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  version v1
+  omit all
+  issuer-unique-id `0102030405`
+  subject-unique-id `0a0b0c0d0e`
+}

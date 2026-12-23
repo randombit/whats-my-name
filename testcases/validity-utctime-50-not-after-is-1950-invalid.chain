@@ -1,0 +1,16 @@
+expected invalid
+description "The leaf's notAfter is UTCTime 500101120100Z. The year 50 means 1950, not 2050, so the"
+            "leaf has expired."
+reference "RFC 5280 4.1.2.5.1"
+note "From Botan: x509/nist test11."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  not-before "1950-01-01"
+  not-after "1950-01-01T12:01:00Z"
+}

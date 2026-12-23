@@ -1,0 +1,15 @@
+expected valid
+description "The leaf carries a non-critical extension with an unrecognized OID, which a"
+            "validator may ignore."
+reference "RFC 5280 4.2"
+note "From Botan: BSI CERT_PATH_EXT_03, and x509/extended/01 (a Netscape comment extension)."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension 1.2.3.4.5.6 der { BIT_STRING { `05a0` } }
+}

@@ -1,0 +1,21 @@
+expected valid
+description "The trust anchor issues a self-issued certificate for a new key under its own name,"
+            "and the new key issues the intermediate. The intermediate's issuer name is the"
+            "anchor's, but the anchor's key did not sign it: the path must go through the rollover"
+            "certificate."
+reference "RFC 5280 6.1"
+reference "RFC 4158 2.4.2"
+note "From Botan: BSI CERT_PATH_COMMON_13."
+
+ca root-new-key issued-by root {
+  subject "C=US,O=NC Tests,CN=NC Test Root"
+}
+
+ca int issued-by root-new-key {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

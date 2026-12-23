@@ -1,0 +1,17 @@
+expected valid
+description "The leaf is valid from UTCTime 500101000000Z to UTCTime 491231235959Z. Two-digit years of"
+            "50 or more are 19YY and below 50 are 20YY, so this is 1950 to 2049 and covers the present."
+reference "RFC 5280 4.1.2.5.1"
+note "From Botan: x509/nist test07 (notBefore in 1950). The notAfter year 49 is added here to"
+     "exercise the other side of the pivot."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  not-before "1950-01-01"
+  not-after "2049-12-31T23:59:59Z"
+}

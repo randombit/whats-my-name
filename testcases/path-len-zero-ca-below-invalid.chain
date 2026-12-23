@@ -1,0 +1,20 @@
+expected invalid
+description "The first intermediate has pathLenConstraint 0 but issues a second intermediate CA,"
+            "which issues the leaf."
+reference "RFC 5280 4.2.1.9"
+reference "RFC 5280 6.1.4(l)"
+note "From Botan: x509/nist test54 and test55, BSI CERT_PATH_EXT_08 and x509test InvalidIntCALen."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 0 CA"
+  path-len 0
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Second CA"
+}
+
+cert leaf issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

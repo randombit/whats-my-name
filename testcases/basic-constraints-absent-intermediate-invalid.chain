@@ -1,0 +1,18 @@
+expected invalid
+description "The intermediate CA has no basicConstraints extension. Its keyUsage asserts"
+            "keyCertSign, but that does not make it a CA."
+reference "RFC 5280 4.2.1.9"
+reference "RFC 5280 6.1.4(k)"
+note "From Botan: x509/nist test22, BSI CERT_PATH_EXT_06 and x509test"
+     "MissingIntCABasicConstraintWithCertSign. Unlike non-ca-issuer-invalid, keyUsage here is a"
+     "CA's, so only basicConstraints is wrong."
+
+ca no-bc-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=No Basic Constraints CA"
+  omit basic-constraints
+}
+
+cert leaf issued-by no-bc-ca {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

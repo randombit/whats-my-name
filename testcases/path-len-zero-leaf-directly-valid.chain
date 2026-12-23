@@ -1,0 +1,15 @@
+expected valid
+description "An intermediate with pathLenConstraint 0 issues the leaf directly."
+reference "RFC 5280 4.2.1.9"
+reference "RFC 5280 6.1.4(l)"
+note "From Botan: x509/nist test56. The valid counterpart of path-len-zero-ca-below-invalid."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 0 CA"
+  path-len 0
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

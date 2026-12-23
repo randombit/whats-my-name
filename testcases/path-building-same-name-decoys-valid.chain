@@ -1,0 +1,43 @@
+expected valid
+description "Three intermediates at each of two levels share a subject name, and none of the"
+            "certificates below the first level has an authorityKeyIdentifier. Only the last"
+            "certificate at each level is on the path that signed the leaf, so finding it means"
+            "trying candidates by signature and backing out of dead ends."
+reference "RFC 5280 6.1"
+reference "RFC 4158 2.4.2"
+note "From Botan: x509/path_building (seven same-name candidates at each of two levels) and BSI"
+     "CERT_PATH_COMMON_14. Every certificate here is a valid CA under the trust anchor. The"
+     "decoys come first in the untrusted pool."
+
+ca upper-a issued-by root {
+  subject "C=US,O=NC Tests,CN=Upper Shared Name CA"
+}
+
+ca upper-b issued-by root {
+  subject "C=US,O=NC Tests,CN=Upper Shared Name CA"
+}
+
+ca upper-c issued-by root {
+  subject "C=US,O=NC Tests,CN=Upper Shared Name CA"
+}
+
+ca lower-a issued-by upper-a {
+  subject "C=US,O=NC Tests,CN=Lower Shared Name CA"
+  omit authority-key-id
+}
+
+ca lower-b issued-by upper-b {
+  subject "C=US,O=NC Tests,CN=Lower Shared Name CA"
+  omit authority-key-id
+}
+
+ca lower-c issued-by upper-c {
+  subject "C=US,O=NC Tests,CN=Lower Shared Name CA"
+  omit authority-key-id
+}
+
+cert leaf issued-by lower-c {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  omit authority-key-id
+}

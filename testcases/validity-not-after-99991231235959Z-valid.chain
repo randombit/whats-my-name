@@ -1,0 +1,15 @@
+expected valid
+description "The intermediate CA's notAfter is GeneralizedTime 99991231235959Z, the value RFC 5280"
+            "reserves for a certificate with no well-defined expiration date."
+reference "RFC 5280 4.1.2.5"
+note "From Botan: x509/future_dates (the CA certificate)."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+  not-after "9999-12-31T23:59:59Z"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

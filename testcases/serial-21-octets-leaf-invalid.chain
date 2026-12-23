@@ -1,0 +1,15 @@
+expected invalid-rfc5280-profile
+description "The leaf's serial number is 21 octets. CAs must not use more than 20; certificate"
+            "users must handle up to 20."
+reference "RFC 5280 4.1.2.2"
+note "From Botan: x509/serial_numbers/twentyone_octets.pem."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  serial `0102030405060708090a0b0c0d0e0f101112131415`
+}

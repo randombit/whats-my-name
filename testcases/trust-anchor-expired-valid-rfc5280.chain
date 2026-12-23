@@ -1,0 +1,20 @@
+expected valid-rfc5280
+description "The trust anchor certificate expired in 2020, but the leaf it issued is within its"
+            "validity period. RFC 5280 path validation takes the trust anchor's name and key as"
+            "inputs and never checks the anchor certificate's validity period."
+reference "RFC 5280 6.1.1(d)"
+reference "RFC 5280 6.1"
+note "From Botan: x509/misc/root_cert_time_check. Botan checks the anchor's validity by default"
+     "and has an option to ignore it; many other implementations also reject. This case brings"
+     "its own trust anchor in place of the shared root."
+
+anchor expired-root {
+  subject "C=US,O=NC Tests,CN=Expired Root"
+  not-before "2010-01-01"
+  not-after "2020-01-01"
+}
+
+cert leaf issued-by expired-root {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

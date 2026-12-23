@@ -1,0 +1,22 @@
+expected valid
+description "The leaf's subject has an attribute whose type OID has a 128-bit UUID arc, and the"
+            "leaf carries a non-critical extension whose OID has another."
+reference "RFC 5280 4.1.2.4"
+reference "RFC 5280 4.2"
+reference "ITU-T X.667"
+note "From Botan: x509/large_oid_arcs."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject {
+    c "US"
+    o "NC Tests"
+    cn "Leaf"
+    2.25.143098242483405524118141958906375844040 "large arc attribute"
+  }
+  san { dns "www.example.com" }
+  extension 2.25.143098242404177361603877621312831893704 der { UTF8String { "large arc extension" } }
+}

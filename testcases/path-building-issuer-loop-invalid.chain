@@ -1,0 +1,24 @@
+expected invalid
+description "Three CAs issue each other in a loop (A by C, B by A, C by B), and C issues the leaf."
+            "No certificate in the loop leads to the trust anchor, so a path builder must stop"
+            "rather than cycle."
+reference "RFC 5280 6.1"
+reference "RFC 4158 5.2"
+note "From Botan: x509test InvalidIntCALoop. Loop CA A is declared before its issuer."
+
+ca loop-a issued-by loop-c {
+  subject "C=US,O=NC Tests,CN=Loop CA A"
+}
+
+ca loop-b issued-by loop-a {
+  subject "C=US,O=NC Tests,CN=Loop CA B"
+}
+
+ca loop-c issued-by loop-b {
+  subject "C=US,O=NC Tests,CN=Loop CA C"
+}
+
+cert leaf issued-by loop-c {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

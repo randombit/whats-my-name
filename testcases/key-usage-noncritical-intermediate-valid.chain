@@ -1,0 +1,16 @@
+expected valid
+description "The intermediate CA's keyUsage asserts keyCertSign but is not marked critical."
+reference "RFC 5280 4.2.1.3"
+reference "RFC 5280 6.1.4(n)"
+note "From Botan: x509/nist test27, which also makes basicConstraints non-critical. That alone"
+     "is basic-constraints-noncritical-intermediate-valid (NIST test26)."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Non-critical Key Usage CA"
+  key-usage non-critical { digital-signature key-cert-sign crl-sign }
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

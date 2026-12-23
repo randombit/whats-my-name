@@ -1,0 +1,17 @@
+expected invalid
+description "The intermediate CA is a version 1 certificate, so it has no basicConstraints"
+            "extension and nothing in it establishes that it is a CA."
+reference "RFC 5280 6.1.4(k)"
+note "From Botan: x509test InvalidIntCAVersionOne and InvalidIntCAVersionTwo (merged), and"
+     "MissingIntCAExtensions (a v3 CA with no extensions)."
+
+ca v1-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=Version 1 CA"
+  version v1
+  omit all
+}
+
+cert leaf issued-by v1-ca {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

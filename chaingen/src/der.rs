@@ -4,6 +4,8 @@
 //! (`ascii.rs`). Nothing is sorted, deduplicated, canonicalized, or
 //! validated on the way out: if the DSL says it, it is encoded as written.
 
+use num_bigint::BigUint;
+
 pub const BOOLEAN: u8 = 0x01;
 pub const INTEGER: u8 = 0x02;
 pub const BIT_STRING: u8 = 0x03;
@@ -72,24 +74,33 @@ pub fn base128(out: &mut Vec<u8>, value: u64) {
 
 /// OBJECT IDENTIFIER contents for a dotted string, or None if it is not a
 /// well-formed OID (at least two arcs, first arc 0-2, second arc < 40 under
-/// arcs 0 and 1).
+/// arcs 0 and 1). Arcs may be any size, such as the 128-bit UUID arcs under
+/// 2.25 (ITU-T X.667).
 pub fn oid_content(dotted: &str) -> Option<Vec<u8>> {
     let mut arcs = Vec::new();
     for part in dotted.split('.') {
         if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
             return None;
         }
-        arcs.push(part.parse::<u64>().ok()?);
+        arcs.push(part.parse::<BigUint>().ok()?);
     }
-    if arcs.len() < 2 || arcs[0] > 2 || (arcs[0] < 2 && arcs[1] >= 40) {
+    let small = |v: &BigUint, limit: u32| *v < BigUint::from(limit);
+    if arcs.len() < 2 || !small(&arcs[0], 3) || (small(&arcs[0], 2) && !small(&arcs[1], 40)) {
         return None;
     }
     let mut out = Vec::new();
-    base128(&mut out, arcs[0].checked_mul(40)?.checked_add(arcs[1])?);
-    for &arc in &arcs[2..] {
-        base128(&mut out, arc);
+    base128_big(&mut out, &(&arcs[0] * 40u32 + &arcs[1]));
+    for arc in &arcs[2..] {
+        base128_big(&mut out, arc);
     }
     Some(out)
+}
+
+fn base128_big(out: &mut Vec<u8>, value: &BigUint) {
+    let digits = value.to_radix_le(128);
+    for (i, d) in digits.iter().enumerate().rev() {
+        out.push(if i == 0 { *d } else { d | 0x80 });
+    }
 }
 
 /// OBJECT IDENTIFIER TLV for a known-good dotted constant.
@@ -150,6 +161,13 @@ mod tests {
             [0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x01]
         );
         assert_eq!(oid_content("2.999").unwrap(), [0x88, 0x37]);
+        assert_eq!(oid_content("1.2.0").unwrap(), [0x2a, 0x00]);
+        // A 35-bit arc and a 128-bit UUID arc (values from Python).
+        assert_eq!(oid_content("1.2.36.20151795998.3.1.1.1").unwrap(), b"\x2a\x24\xcb\x89\x90\x82\x1e\x03\x01\x01\x01");
+        assert_eq!(
+            oid_content("2.25.329800735698586629295641978511506172918").unwrap(),
+            b"\x69\x83\xf0\x9d\xa7\xeb\xcf\xde\xe0\xc7\xa1\xa7\xb2\xc0\x94\x8c\xc8\xf9\xd7\x76"
+        );
         assert!(oid_content("1.40").is_none());
         assert!(oid_content("3.1").is_none());
         assert!(oid_content("1").is_none());

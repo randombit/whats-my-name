@@ -1,0 +1,15 @@
+expected valid-rfc5280
+description "The leaf's authorityKeyIdentifier has the right keyIdentifier and issuer name but"
+            "authorityCertSerialNumber 3000, which is not the trust anchor's serial. The"
+            "authorityKeyIdentifier only guides path construction; RFC 5280 path validation never"
+            "consults it, and RFC 4158 says its fields are a preference, never a reason to discard"
+            "a path."
+reference "RFC 5280 4.2.1.1"
+reference "RFC 4158 3.5.12"
+note "From Botan: x509/aki_disambiguation (leaf_s3000)."
+
+cert leaf issued-by root {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  authority-key-id { key-id issuer serial 3000 }
+}

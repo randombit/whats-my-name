@@ -22,6 +22,9 @@ pub struct TestCase {
     pub description: Option<String>,
     pub references: Vec<String>,
     pub notes: Vec<String>,
+    /// True when `certs[0]` is the case's own trust anchor (`anchor ID { ... }`),
+    /// which then takes the shared root's place at position 00.
+    pub own_anchor: bool,
     pub certs: Vec<CertSpec>,
 }
 
@@ -35,10 +38,21 @@ pub enum TimeSpec {
     Raw(Vec<u8>),
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum KeyChoice {
     Ecdsa(Option<Curve>),
     Rsa(Option<usize>),
+    /// The key of the named certificate (declared earlier, or `root`).
+    SameAs(String),
+}
+
+/// The TBSCertificate's `[0]` version field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Version {
+    /// Left out: v1, the DER DEFAULT.
+    Absent,
+    /// `[0] INTEGER` with these contents, written even when it is 0.
+    Int(Vec<u8>),
 }
 
 /// The extensions a certificate gets unless it says otherwise.
@@ -73,8 +87,28 @@ impl DefaultExt {
 pub struct Extension {
     /// extnID contents; None for a verbatim `extension der { ... }`.
     pub oid: Option<Vec<u8>>,
+    pub body: ExtBody,
+}
+
+pub enum ExtBody {
     /// The complete Extension TLV.
-    pub der: Vec<u8>,
+    Der(Vec<u8>),
+    /// `authority-key-id { ... }`: some parts are only known once the issuer
+    /// is, so the extension is encoded at build time.
+    Aki { critical: bool, parts: Vec<AkiPart> },
+}
+
+/// One field of an `authority-key-id { ... }`, in the order written. `None`
+/// takes the value from the issuing certificate.
+pub enum AkiPart {
+    /// `[0]` keyIdentifier contents; by default SHA-1 of the issuer's key.
+    KeyId(Option<Vec<u8>>),
+    /// `[1]` authorityCertIssuer GeneralNames contents; by default a
+    /// directoryName holding the issuer certificate's own issuer field.
+    Issuer(Option<Vec<u8>>),
+    /// `[2]` authorityCertSerialNumber contents; by default the issuer
+    /// certificate's serial.
+    Serial(Option<Vec<u8>>),
 }
 
 pub fn extension(oid: &[u8], critical: bool, value: &[u8]) -> Vec<u8> {
@@ -105,6 +139,17 @@ pub struct CertSpec {
     pub path_len: Option<Vec<u8>>,
     pub omit: Vec<DefaultExt>,
     pub extensions: Vec<Extension>,
+    pub version: Version,
+    /// `[1]` issuerUniqueID and `[2]` subjectUniqueID TLVs.
+    pub issuer_unique_id: Option<Vec<u8>>,
+    pub subject_unique_id: Option<Vec<u8>>,
+    /// AlgorithmIdentifier TLV overrides for the TBSCertificate's `signature`
+    /// field and the outer `signatureAlgorithm`. The signature itself is
+    /// always made with the signer's key and `--hash`.
+    pub tbs_signature_algorithm: Option<Vec<u8>>,
+    pub signature_algorithm: Option<Vec<u8>>,
+    /// Flip the last bit of the signature value.
+    pub corrupt_signature: bool,
 }
 
 impl CertSpec {
@@ -125,6 +170,12 @@ impl CertSpec {
             path_len: None,
             omit: Vec::new(),
             extensions: Vec::new(),
+            version: Version::Int(vec![2]),
+            issuer_unique_id: None,
+            subject_unique_id: None,
+            tbs_signature_algorithm: None,
+            signature_algorithm: None,
+            corrupt_signature: false,
         }
     }
 }
@@ -145,6 +196,7 @@ enum CritDefault {
 enum Pending {
     Parts { oid: Vec<u8>, critical: Option<bool>, default: CritDefault, value: Vec<u8> },
     Verbatim(Vec<u8>),
+    Aki { critical: Option<bool>, parts: Vec<AkiPart> },
 }
 
 const EKU_NAMES: &[(&str, &str)] = &[
@@ -320,12 +372,13 @@ impl Parser {
         let mut references = Vec::new();
         let mut notes = Vec::new();
         let mut certs: Vec<CertSpec> = Vec::new();
+        let mut own_anchor = false;
         loop {
             let t = self.peek().clone();
             let kw = match &t.tok {
                 Tok::Eof => break,
                 Tok::Word(w) => w.clone(),
-                _ => return self.unexpected("`expected`, `description`, `reference`, `note`, `ca` or `cert`"),
+                _ => return self.unexpected("`expected`, `description`, `reference`, `note`, `anchor`, `ca` or `cert`"),
             };
             self.next();
             match kw.as_str() {
@@ -349,11 +402,21 @@ impl Parser {
                 }
                 "reference" => references.push(self.text("reference text")?),
                 "note" => notes.push(self.text("note text")?),
-                "ca" | "cert" => certs.push(self.cert(kw == "ca", t.pos)?),
+                "ca" | "cert" => certs.push(self.cert(kw == "ca", false, t.pos)?),
+                "anchor" => {
+                    if own_anchor {
+                        return err(t.pos, "a case can declare only one `anchor`");
+                    }
+                    if !certs.is_empty() {
+                        return err(t.pos, "`anchor` must be the first certificate declared");
+                    }
+                    own_anchor = true;
+                    certs.push(self.cert(true, true, t.pos)?);
+                }
                 _ => {
                     return err(
                         t.pos,
-                        format!("unknown declaration `{kw}` (expected, description, reference, note, ca, cert)"),
+                        format!("unknown declaration `{kw}` (expected, description, reference, note, anchor, ca, cert)"),
                     )
                 }
             }
@@ -365,23 +428,32 @@ impl Parser {
         if certs.is_empty() {
             return err(start, "no certificates declared");
         }
+        // `root` exists unless the case brings its own anchor.
+        let root_ok = |id: &str| id == ANCHOR_ID && !own_anchor;
         for (i, c) in certs.iter().enumerate() {
             if certs[..i].iter().any(|o| o.id == c.id) {
                 return err(c.pos, format!("duplicate certificate id `{}`", c.id));
             }
+            // An issuer may be declared later in the file: issuing needs only
+            // its name and key, both known before anything is built.
             if let Signer::IssuedBy(issuer) = &c.signer {
-                if issuer != ANCHOR_ID && !certs[..i].iter().any(|o| &o.id == issuer) {
-                    return err(
-                        c.pos,
-                        format!("`{}` is issued by `{issuer}`, which is not declared before it", c.id),
-                    );
+                if !root_ok(issuer) && !certs.iter().any(|o| &o.id == issuer) {
+                    let why = if issuer == ANCHOR_ID { "this case declares its own `anchor`" } else { "it is not declared" };
+                    return err(c.pos, format!("`{}` is issued by `{issuer}`, but {why}", c.id));
+                }
+            }
+            if let Some(KeyChoice::SameAs(other)) = &c.key {
+                if !root_ok(other) && !certs[..i].iter().any(|o| &o.id == other) {
+                    return err(c.pos, format!("`{}` uses the key of `{other}`, which is not declared before it", c.id));
                 }
             }
         }
-        Ok(TestCase { name: name.to_string(), expected, description, references, notes, certs })
+        Ok(TestCase { name: name.to_string(), expected, description, references, notes, own_anchor, certs })
     }
 
-    fn cert(&mut self, ca: bool, pos: Pos) -> Result<CertSpec> {
+    /// `ca`/`cert ID (issued-by ISSUER | self-signed) { ... }`, or with
+    /// `anchor` set, `anchor ID { ... }`: a self-signed CA.
+    fn cert(&mut self, ca: bool, anchor: bool, pos: Pos) -> Result<CertSpec> {
         let (id, id_pos) = self.word("a certificate id")?;
         if !valid_id(&id) {
             return err(id_pos, format!("certificate ids may only use [A-Za-z0-9_.-]: `{id}`"));
@@ -389,7 +461,9 @@ impl Parser {
         if id == ANCHOR_ID {
             return err(id_pos, "`root` is the shared trust anchor and cannot be redeclared");
         }
-        let signer = if self.eat("issued-by") {
+        let signer = if anchor {
+            Signer::SelfSigned
+        } else if self.eat("issued-by") {
             Signer::IssuedBy(self.word("the issuing certificate's id")?.0)
         } else if self.eat("self-signed") {
             Signer::SelfSigned
@@ -401,6 +475,7 @@ impl Parser {
         let mut spec = CertSpec::new(&id, ca, signer, Vec::new());
         spec.pos = pos;
         let mut subject = None;
+        let mut version_set = false;
         let mut path_len_pos = None;
         let mut pending: Vec<Pending> = Vec::new();
 
@@ -445,14 +520,108 @@ impl Parser {
                 "omit" => {
                     // Exactly one name per `omit`: the names double as field
                     // keywords (`omit eku` then `eku { ... }`), so a list
-                    // would be ambiguous.
+                    // would be ambiguous. `all` is not a field keyword.
+                    if self.eat("all") {
+                        spec.omit.extend(DefaultExt::ALL.iter().map(|e| e.0));
+                        continue;
+                    }
                     let Some(d) = self.peek_word().and_then(DefaultExt::from_keyword) else {
                         return self.unexpected(
-                            "a default extension to omit (basic-constraints, key-usage, subject-key-id, authority-key-id, eku)",
+                            "a default extension to omit (basic-constraints, key-usage, subject-key-id, authority-key-id, eku, all)",
                         );
                     };
                     self.next();
                     spec.omit.push(d);
+                }
+                "version" => {
+                    dup(version_set)?;
+                    version_set = true;
+                    let named = match self.peek_word() {
+                        Some("v1") => Some(Version::Absent),
+                        Some("v2") => Some(Version::Int(vec![1])),
+                        Some("v3") => Some(Version::Int(vec![2])),
+                        _ => None,
+                    };
+                    spec.version = match named {
+                        Some(v) => {
+                            self.next();
+                            v
+                        }
+                        None => Version::Int(self.integer("v1, v2, v3 or the version INTEGER (decimal or hex)")?),
+                    };
+                }
+                "issuer-unique-id" | "subject-unique-id" => {
+                    let tag = if kw == "issuer-unique-id" { 0x81 } else { 0x82 };
+                    let slot = if tag == 0x81 { &mut spec.issuer_unique_id } else { &mut spec.subject_unique_id };
+                    dup(slot.is_some())?;
+                    let value = if self.eat("der") {
+                        self.der_body()?
+                    } else {
+                        let t = self.next();
+                        match t.tok {
+                            // A BIT STRING with no unused bits.
+                            Tok::Str(b) | Tok::Hex(b) => tlv(tag, &[&[0u8][..], &b].concat()),
+                            other => {
+                                return err(t.pos, format!("expected a byte string or `der {{ ... }}`, found {}", other.describe()))
+                            }
+                        }
+                    };
+                    let slot = if tag == 0x81 { &mut spec.issuer_unique_id } else { &mut spec.subject_unique_id };
+                    *slot = Some(value);
+                }
+                "signature-algorithm" | "tbs-signature-algorithm" => {
+                    let outer = kw == "signature-algorithm";
+                    dup(if outer { spec.signature_algorithm.is_some() } else { spec.tbs_signature_algorithm.is_some() })?;
+                    if !self.eat("der") {
+                        return self.unexpected("`der { ... }` with the AlgorithmIdentifier");
+                    }
+                    let value = Some(self.der_body()?);
+                    if outer {
+                        spec.signature_algorithm = value;
+                    } else {
+                        spec.tbs_signature_algorithm = value;
+                    }
+                }
+                "corrupt-signature" => {
+                    dup(spec.corrupt_signature)?;
+                    spec.corrupt_signature = true;
+                }
+                "authority-key-id" => {
+                    let critical = self.crit();
+                    self.lbrace("`authority-key-id`")?;
+                    let mut parts = Vec::new();
+                    while !self.close() {
+                        let (w, p) = self.word("`key-id`, `issuer`, `serial` or '}'")?;
+                        parts.push(match w.as_str() {
+                            "key-id" => AkiPart::KeyId(match self.peek().tok.clone() {
+                                Tok::Hex(b) => {
+                                    self.next();
+                                    Some(b)
+                                }
+                                _ => None,
+                            }),
+                            "issuer" => AkiPart::Issuer(if self.peek().tok == Tok::LBrace {
+                                self.next();
+                                let mut names = Vec::new();
+                                while !self.close() {
+                                    names.extend(self.general_name()?);
+                                }
+                                Some(names)
+                            } else {
+                                None
+                            }),
+                            "serial" => AkiPart::Serial(match &self.peek().tok {
+                                Tok::Hex(_) | Tok::Word(_)
+                                    if !matches!(self.peek_word(), Some("key-id" | "issuer" | "serial")) =>
+                                {
+                                    Some(self.integer("a serial number (decimal or hex)")?)
+                                }
+                                _ => None,
+                            }),
+                            _ => return err(p, format!("unknown authority-key-id field `{w}` (key-id, issuer, serial)")),
+                        });
+                    }
+                    pending.push(Pending::Aki { critical, parts });
                 }
                 "san" | "issuer-alt-name" => {
                     let (oid, default) = if kw == "san" {
@@ -545,9 +714,10 @@ impl Parser {
                     return err(
                         kpos,
                         format!(
-                            "unknown certificate field `{kw}` (subject, issuer-name, serial, not-before, not-after, days, \
-                             key, path-len, omit, san, issuer-alt-name, name-constraints, eku, key-usage, \
-                             basic-constraints, extension)"
+                            "unknown certificate field `{kw}` (subject, issuer-name, serial, version, not-before, \
+                             not-after, days, key, issuer-unique-id, subject-unique-id, path-len, omit, \
+                             signature-algorithm, tbs-signature-algorithm, corrupt-signature, san, issuer-alt-name, \
+                             name-constraints, eku, key-usage, basic-constraints, authority-key-id, extension)"
                         ),
                     )
                 }
@@ -562,7 +732,7 @@ impl Parser {
         spec.extensions = pending
             .into_iter()
             .map(|p| match p {
-                Pending::Verbatim(der) => Extension { oid: None, der },
+                Pending::Verbatim(der) => Extension { oid: None, body: ExtBody::Der(der) },
                 Pending::Parts { oid, critical, default, value } => {
                     let critical = critical.unwrap_or(match default {
                         CritDefault::Critical => true,
@@ -570,8 +740,12 @@ impl Parser {
                         CritDefault::IfSubjectEmpty => subject_empty,
                     });
                     let der = extension(&oid, critical, &value);
-                    Extension { oid: Some(oid), der }
+                    Extension { oid: Some(oid), body: ExtBody::Der(der) }
                 }
+                Pending::Aki { critical, parts } => Extension {
+                    oid: Some(DefaultExt::AuthorityKeyId.oid()),
+                    body: ExtBody::Aki { critical: critical.unwrap_or(false), parts },
+                },
             })
             .collect();
         // `path-len` only feeds the default basicConstraints; refuse it rather
@@ -590,8 +764,9 @@ impl Parser {
     }
 
     fn key(&mut self) -> Result<KeyChoice> {
-        let (alg, pos) = self.word("`ecdsa` or `rsa`")?;
+        let (alg, pos) = self.word("`ecdsa`, `rsa` or `same-as`")?;
         match alg.as_str() {
+            "same-as" => Ok(KeyChoice::SameAs(self.word("a certificate id")?.0)),
             "ecdsa" => {
                 let curve = self.peek_word().and_then(Curve::parse);
                 if curve.is_some() {
@@ -606,7 +781,7 @@ impl Parser {
                 }
                 Ok(KeyChoice::Rsa(bits))
             }
-            _ => err(pos, format!("unknown key type `{alg}` (ecdsa, rsa)")),
+            _ => err(pos, format!("unknown key type `{alg}` (ecdsa, rsa, same-as)")),
         }
     }
 
@@ -784,7 +959,10 @@ mod tests {
     }
 
     fn ext_value(c: &CertSpec, i: usize) -> String {
-        hex(&c.extensions[i].der)
+        match &c.extensions[i].body {
+            ExtBody::Der(der) => hex(der),
+            ExtBody::Aki { .. } => panic!("extension {i} is encoded at build time"),
+        }
     }
 
     #[test]
@@ -904,6 +1082,60 @@ mod tests {
             "expected valid cert a issued-by root { subject \"\" san { dns } }",
             "expected valid cert a issued-by root { subject { cn \"a\"+ou \"b\" } }",
             "expected valid cert a issued-by root { subject \"\" } cert a issued-by root { subject \"\" }",
+        ];
+        for src in bad {
+            assert!(parse("t", src).is_err(), "should fail: {src}");
+        }
+    }
+
+    #[test]
+    fn new_fields() {
+        let c = one(
+            r#"ca i issued-by root { subject "CN=i" version 5 omit all key same-as root corrupt-signature
+                 issuer-unique-id "a" subject-unique-id der { [2 PRIMITIVE] { `00` } }
+                 signature-algorithm der { SEQUENCE {} } tbs-signature-algorithm der { SEQUENCE { NULL {} } } }"#,
+        );
+        assert_eq!(c.version, Version::Int(vec![5]));
+        assert_eq!(c.omit.len(), 5);
+        assert!(matches!(&c.key, Some(KeyChoice::SameAs(k)) if k == "root"));
+        assert!(c.corrupt_signature);
+        assert_eq!(c.issuer_unique_id.as_deref(), Some(&[0x81, 2, 0, b'a'][..]));
+        assert_eq!(c.subject_unique_id.as_deref(), Some(&[0x82, 1, 0][..]));
+        assert_eq!(c.signature_algorithm.as_deref(), Some(&[0x30, 0][..]));
+        assert_eq!(c.tbs_signature_algorithm.as_deref(), Some(&[0x30, 2, 5, 0][..]));
+        assert_eq!(one(r#"cert l issued-by root { subject "" version v1 }"#).version, Version::Absent);
+
+        // An anchor is the first certificate; others may be issued by it, or
+        // by certificates declared later.
+        let tc = parse(
+            "t",
+            r#"expected valid
+               anchor ta { subject "CN=ta" }
+               cert l issued-by i { subject "CN=l" }
+               ca i issued-by ta { subject "CN=i" key same-as ta }"#,
+        )
+        .unwrap_or_else(|e| panic!("{}: {}", e.pos, e.msg));
+        assert!(tc.own_anchor);
+        assert!(matches!(tc.certs[0].signer, Signer::SelfSigned));
+    }
+
+    #[test]
+    fn anchor_and_reference_errors() {
+        let bad = [
+            // `anchor` must come first, and only once.
+            "expected valid cert l issued-by root { subject \"\" } anchor a { subject \"\" }",
+            "expected valid anchor a { subject \"\" } anchor b { subject \"\" }",
+            // With its own anchor a case has no `root`.
+            "expected valid anchor a { subject \"\" } cert l issued-by root { subject \"\" }",
+            "expected valid anchor a { subject \"\" } cert l issued-by a { subject \"\" key same-as root }",
+            // `same-as` looks backwards only; `issued-by` anywhere, but must exist.
+            "expected valid cert l issued-by root { subject \"\" key same-as m } cert m issued-by root { subject \"\" }",
+            "expected valid cert l issued-by nowhere { subject \"\" }",
+            "expected valid anchor a issued-by root { subject \"\" }",
+            "expected valid cert l issued-by root { subject \"\" version v4 }",
+            "expected valid cert l issued-by root { subject \"\" version 2 version 2 }",
+            "expected valid cert l issued-by root { subject \"\" authority-key-id { bogus } }",
+            "expected valid cert l issued-by root { subject \"\" signature-algorithm { } }",
         ];
         for src in bad {
             assert!(parse("t", src).is_err(), "should fail: {src}");

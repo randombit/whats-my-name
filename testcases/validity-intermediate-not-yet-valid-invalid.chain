@@ -1,0 +1,14 @@
+expected invalid
+description "The intermediate CA's notBefore is in 2047 (UTCTime 470101000000Z)."
+reference "RFC 5280 6.1.3(a)(2)"
+note "From Botan: x509/nist test05 and BSI CERT_PATH_COMMON_07."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+  not-before "2047-01-01"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

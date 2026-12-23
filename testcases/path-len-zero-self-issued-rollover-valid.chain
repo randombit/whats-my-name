@@ -1,0 +1,22 @@
+expected valid
+description "An intermediate with pathLenConstraint 0 issues a self-issued certificate for a new"
+            "key under the same name, which issues the leaf. Self-issued certificates do not count"
+            "against pathLenConstraint."
+reference "RFC 5280 4.2.1.9"
+reference "RFC 5280 6.1.4(l)"
+note "From Botan: x509/extended/02."
+
+ca old-key issued-by root {
+  subject "C=US,O=NC Tests,CN=Rollover CA"
+  path-len 0
+}
+
+ca new-key issued-by old-key {
+  subject "C=US,O=NC Tests,CN=Rollover CA"
+  path-len 0
+}
+
+cert leaf issued-by new-key {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

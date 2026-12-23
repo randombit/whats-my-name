@@ -1,0 +1,16 @@
+expected invalid
+description "The leaf is a version 2 certificate but carries extensions, which only version 3"
+            "certificates may have."
+reference "RFC 5280 4.1.2.1"
+reference "RFC 5280 4.1.2.9"
+note "From Botan: BSI CERT_PATH_EXT_02."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  version v2
+}

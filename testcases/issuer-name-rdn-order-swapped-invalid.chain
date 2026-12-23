@@ -1,0 +1,17 @@
+expected invalid
+description "The leaf's issuer field has the intermediate's two OU RDNs in the opposite order."
+            "Distinguished names match only if their RDNs match in the same order."
+reference "RFC 5280 6.1.3(a)(4)"
+reference "RFC 5280 7.1"
+note "From Botan: x509/nist test14. The leaf is signed by the intermediate and its"
+     "authorityKeyIdentifier matches, so only the name order is wrong."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,OU=Division,OU=Testing,CN=RDN Order CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  issuer-name "C=US,O=NC Tests,OU=Testing,OU=Division,CN=RDN Order CA"
+}

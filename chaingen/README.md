@@ -45,9 +45,14 @@ OUT/trust-anchor.pem, trust-anchor.key.pem   the root shared by every chain
 OUT/CASE/NN-ID.cert.pem, NN-ID.key.pem       NN = position, 00 is the root
 OUT/CASE/chain.pem          leaf first, then intermediates; no root
 OUT/CASE/all.pem            every certificate in declaration order, root first
-OUT/CASE/trust-anchor.pem   the shared root
+OUT/CASE/trust-anchor.pem   the case's trust anchor
 OUT/CASE/metadata.json      name, expected, description, references, notes, files
 ```
+
+The trust anchor at `00` is the shared root unless the case declares its
+own `anchor`, in which case `00` and `CASE/trust-anchor.pem` are that
+certificate instead. A harness that loads `OUT/trust-anchor.pem` once
+should skip cases whose `trust-anchor.pem` differs from it.
 
 Output is deterministic: the same inputs and options give byte-identical
 files.
@@ -106,16 +111,22 @@ single space, so long text can be wrapped across lines.
 ### Certificates
 
 ```
-ca   ID (issued-by ISSUER | self-signed) { FIELD* }
-cert ID (issued-by ISSUER | self-signed) { FIELD* }
+anchor ID { FIELD* }
+ca     ID (issued-by ISSUER | self-signed) { FIELD* }
+cert   ID (issued-by ISSUER | self-signed) { FIELD* }
 ```
 
 `root` is the shared trust anchor (`C=US, O=NC Tests, CN=NC Test Root`).
 It is implicitly the first certificate of every chain and cannot be
 redeclared.
-- `ISSUER` is `root` or an id declared earlier in the file.
+- `ISSUER` is `root` or any id in the file, including one declared later. A certificate needs only its issuer's name and key, so issuers can form loops.
 - Ids use `[A-Za-z0-9_.-]`.
 - `self-signed` makes a certificate signed by its own key. It is not trusted unless the test arranges it.
+
+`anchor` replaces `root` for one case, for tests about the trust anchor
+itself (an expired, version 1 or badly self-signed anchor). It is a
+self-signed `ca`. It must be the first certificate declared, there can be
+only one, and `root` cannot be used in that case.
 
 `ca` and `cert` differ only in their default extensions (below). Nothing
 stops a `cert` from issuing, a `ca` from being a leaf, or name constraints
@@ -130,8 +141,15 @@ from appearing on a leaf.
 | `not-after TIME` | default notBefore + `days` |
 | `days N` | lifetime in days, default `--duration`; excludes `not-after` |
 | `key ecdsa [p-256\|p-384\|p-521]`, `key rsa [BITS]` | this certificate's key; defaults from the command line |
+| `key same-as ID` | the key of `root` or a certificate declared earlier (cross-certificates, rollovers) |
 | `path-len N` | pathLenConstraint in the default basicConstraints |
-| `omit DEFAULT` | drop one default extension; repeat for several |
+| `omit DEFAULT` | drop one default extension; repeat for several. `omit all` drops all five |
+| `version v1\|v2\|v3\|N` | default `v3`. `v1` leaves the field out; `N` is the INTEGER value itself (v3 is 2) |
+| `issuer-unique-id V`, `subject-unique-id V` | `"..."` or `` `hex` `` makes a BIT STRING with no unused bits; `der { ... }` is the whole `[1]`/`[2]` TLV. Placed after the SPKI, whatever the version |
+| `tbs-signature-algorithm der { ... }` | the AlgorithmIdentifier inside the TBSCertificate; default is the signer's |
+| `signature-algorithm der { ... }` | the outer AlgorithmIdentifier; default is the signer's |
+| `corrupt-signature` | flip the low bit of the signature's last byte |
+| `authority-key-id [CRIT] { PART* }` | authorityKeyIdentifier with the parts written, in order (below) |
 | `san [CRIT] { GENERALNAME* }` | subjectAltName |
 | `issuer-alt-name [CRIT] { GENERALNAME* }` | issuerAltName |
 | `name-constraints [CRIT] { SECTION* }` | nameConstraints |
@@ -141,7 +159,7 @@ from appearing on a leaf.
 | `extension OID [CRIT] der { ... }` | any extension; der-ascii gives the value inside the OCTET STRING |
 | `extension der { ... }` | a complete Extension TLV, verbatim |
 
-The extension fields (`san` through `extension`) may repeat. Each
+The extension fields (`san` through `extension`, and `authority-key-id`) may repeat. Each
 occurrence is a separate extension, so two `name-constraints` blocks make
 a certificate with two nameConstraints extensions. Every other field
 appears at most once, except `omit`.
@@ -149,6 +167,14 @@ appears at most once, except `omit`.
 `CRIT` is `critical` or `non-critical`. `critical` encodes `BOOLEAN TRUE`.
 `non-critical` leaves the field out, as DER requires for the DEFAULT; to
 get an explicit `FALSE`, use `extension der { ... }`.
+
+An `authority-key-id` PART is `key-id`, `issuer` or `serial`. Alone,
+each identifies the signer's certificate: the SHA-1 keyIdentifier of its
+key, its issuer field as one directoryName, and its serial number. Each
+also takes an explicit value: `` key-id `hex` ``, `issuer { GENERALNAME* }`, or
+`serial N`. The block replaces the default authorityKeyIdentifier and is
+non-critical unless marked. `authority-key-id { }` is an empty
+SEQUENCE.
 
 `TIME` is a string, `"2030-06-01"` or `"2030-06-01T12:00:00Z"` (a `±HH:MM`
 offset is also accepted and converted to UTC). It is encoded as UTCTime
@@ -341,6 +367,14 @@ It can stand in at these points:
 | `othername OID der` | the value inside `[0] EXPLICIT` |
 | `extension OID der` | the extension value, inside the OCTET STRING |
 | `extension der` | the whole Extension TLV |
+| `signature-algorithm der`, `tbs-signature-algorithm der` | the AlgorithmIdentifier TLV |
+| `issuer-unique-id der`, `subject-unique-id der` | the whole `[1]`/`[2]` TLV |
+
+Dotted OIDs written in the DSL itself (attribute types, `extension OID`,
+`rid`, `othername`, EKU purposes) may have arcs of any size, such as the
+128-bit arcs under `2.25`. Inside `der { ... }`, `OBJECT_IDENTIFIER`
+arcs are limited to 32 bits, as in `ascii2der`; write a larger OID's
+contents in hex: `` OBJECT_IDENTIFIER { `6983f09d...` } ``.
 
 ## Differences from the former Python generator
 

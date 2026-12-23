@@ -1,0 +1,45 @@
+expected valid
+description "The trust anchor (A) and two other roots, B and C, have each cross-signed the other two,"
+            "giving six cross certificates that form many loops. A also issues the intermediate"
+            "directly, so the shortest path is leaf, intermediate, anchor."
+reference "RFC 5280 6.1"
+reference "RFC 4158 5.2"
+note "From Botan: x509/cross_signed_mesh, which mirrors x509-limbo's cve::cve-2024-0567."
+     "a-by-b and a-by-c carry the anchor's name and key, issued by B and C."
+
+ca b-by-a issued-by root {
+  subject "C=US,O=NC Tests,CN=Mesh Root B"
+}
+
+ca c-by-a issued-by root {
+  subject "C=US,O=NC Tests,CN=Mesh Root C"
+}
+
+ca a-by-b issued-by b-by-a {
+  subject "C=US,O=NC Tests,CN=NC Test Root"
+  key same-as root
+}
+
+ca a-by-c issued-by c-by-a {
+  subject "C=US,O=NC Tests,CN=NC Test Root"
+  key same-as root
+}
+
+ca b-by-c issued-by c-by-a {
+  subject "C=US,O=NC Tests,CN=Mesh Root B"
+  key same-as b-by-a
+}
+
+ca c-by-b issued-by b-by-a {
+  subject "C=US,O=NC Tests,CN=Mesh Root C"
+  key same-as c-by-a
+}
+
+ca int-a1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Mesh Intermediate A1"
+}
+
+cert leaf issued-by int-a1 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

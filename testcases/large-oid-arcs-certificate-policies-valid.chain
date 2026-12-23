@@ -1,0 +1,20 @@
+expected valid
+description "The leaf's certificatePolicies names 1.2.36.20151795998.3.1.1.1, whose fourth arc is"
+            "35 bits, and 2.25.329800735698586629295641978511506172918, a UUID arc of 128 bits."
+            "A validator that cannot represent such arcs fails to parse the extension."
+reference "RFC 5280 4.2.1.4"
+reference "ITU-T X.667"
+note "From Botan: x509/large_oid_arcs. The 35-bit arc is from a real certificate reported in"
+     "golang/go#58821."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension 2.5.29.32 der { SEQUENCE {
+    SEQUENCE { OBJECT_IDENTIFIER { `2a24cb8990821e03010101` } }
+    SEQUENCE { OBJECT_IDENTIFIER { `6983f09da7ebcfdee0c7a1a7b2c0948cc8f9d776` } } } }
+}

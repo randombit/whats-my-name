@@ -1,0 +1,15 @@
+expected valid
+description "The leaf has no authorityKeyIdentifier. It is used only to build paths, so the chain is"
+            "valid without it."
+reference "RFC 5280 4.2.1.1"
+note "From Botan: BSI CERT_PATH_EXT_09."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  omit authority-key-id
+}

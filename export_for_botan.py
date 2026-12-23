@@ -122,14 +122,21 @@ def export(src: Path, dst: Path, force: bool) -> int:
 
     shutil.copyfile(root_src, dst / "root.pem")
 
+    root_bytes = root_src.read_bytes()
     entries: list[tuple[str, str]] = []
     skipped: list[str] = []
+    own_anchor: list[str] = []
 
     for case_dir in sorted(p for p in src.iterdir() if p.is_dir()):
         meta_path = case_dir / "metadata.json"
         chain_path = case_dir / "chain.pem"
         if not meta_path.is_file() or not chain_path.is_file():
             skipped.append(case_dir.name)
+            continue
+        # A case that declares its own `anchor` can't use the shared root.pem.
+        anchor_path = case_dir / "trust-anchor.pem"
+        if anchor_path.is_file() and anchor_path.read_bytes() != root_bytes:
+            own_anchor.append(case_dir.name)
             continue
         meta = json.loads(meta_path.read_text())
         name = meta.get("name", case_dir.name)
@@ -147,6 +154,11 @@ def export(src: Path, dst: Path, force: bool) -> int:
         print(f"skipped (missing metadata.json or chain.pem): {len(skipped)}",
               file=sys.stderr)
         for n in skipped:
+            print(f"  {n}", file=sys.stderr)
+    if own_anchor:
+        print(f"skipped (own trust anchor, not root.pem): {len(own_anchor)}",
+              file=sys.stderr)
+        for n in own_anchor:
             print(f"  {n}", file=sys.stderr)
     return 0
 

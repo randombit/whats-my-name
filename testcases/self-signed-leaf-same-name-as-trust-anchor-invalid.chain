@@ -1,0 +1,12 @@
+expected invalid
+description "The leaf is self-signed with a new key under the trust anchor's exact subject and"
+            "issuer name. Matching the anchor's name does not make it the anchor."
+reference "RFC 5280 6.1.1(d)"
+note "From Botan: x509/cve_2026_35580 (CVE-2026-35580), and x509test InvalidSelfSign. Like the"
+     "Botan certificate it has no subjectKeyIdentifier."
+
+cert impostor self-signed {
+  subject "C=US,O=NC Tests,CN=NC Test Root"
+  omit subject-key-id
+  san { dns "victim.example.com" }
+}

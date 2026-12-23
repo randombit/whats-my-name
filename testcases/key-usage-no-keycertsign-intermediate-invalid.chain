@@ -1,0 +1,17 @@
+expected invalid
+description "The intermediate CA asserts cA in basicConstraints, but its keyUsage does not"
+            "include keyCertSign, so its key may not verify certificate signatures."
+reference "RFC 5280 4.2.1.3"
+reference "RFC 5280 6.1.4(n)"
+note "From Botan: x509/nist test28 and test29 (merged; critical and non-critical keyUsage), BSI"
+     "CERT_PATH_EXT_11 and x509test InvalidIntCAKeyUsage."
+
+ca no-certsign-ca issued-by root {
+  subject "C=US,O=NC Tests,CN=No keyCertSign CA"
+  key-usage { digital-signature crl-sign }
+}
+
+cert leaf issued-by no-certsign-ca {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

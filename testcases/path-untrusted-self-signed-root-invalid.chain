@@ -1,0 +1,17 @@
+expected invalid
+description "The chain ends at a self-signed CA that is not the trust anchor."
+reference "RFC 5280 6.1"
+note "From Botan: x509test InvalidIntCASelfSign and BSI CERT_PATH_COMMON_02."
+
+ca other-root self-signed {
+  subject "C=US,O=Elsewhere,CN=Untrusted Root"
+}
+
+ca other-int issued-by other-root {
+  subject "C=US,O=Elsewhere,CN=Untrusted Intermediate"
+}
+
+cert leaf issued-by other-int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

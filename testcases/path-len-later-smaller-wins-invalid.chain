@@ -1,0 +1,25 @@
+expected invalid
+description "pathLenConstraint 6 on the first intermediate, then 0 on the second, which issues a"
+            "third CA. The smaller, later constraint applies."
+reference "RFC 5280 6.1.4(l)"
+reference "RFC 5280 6.1.4(m)"
+note "From Botan: x509/nist test58 and test59."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 6 CA"
+  path-len 6
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Path Length 0 CA"
+  path-len 0
+}
+
+ca int3 issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Third CA"
+}
+
+cert leaf issued-by int3 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

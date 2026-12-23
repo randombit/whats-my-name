@@ -1,0 +1,16 @@
+expected valid-rfc5280
+description "The leaf's issuer field differs from the intermediate's subject only in letter case."
+            "RFC 5280 name matching uses caseIgnoreMatch after LDAP string preparation."
+reference "RFC 5280 6.1.3(a)(4)"
+reference "RFC 5280 7.1"
+note "From Botan: x509/nist test18. All values are PrintableString, as in the NIST certificates."
+
+ca int issued-by root {
+  subject { c "US" o printable "NC Tests" cn printable "Case Folding CA" }
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  issuer-name { c "US" o printable "nc TESTS" cn printable "CASE folding ca" }
+}

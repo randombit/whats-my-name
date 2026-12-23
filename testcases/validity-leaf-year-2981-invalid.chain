@@ -1,0 +1,18 @@
+expected invalid
+description "The leaf is valid only during the year 2981, so it is not yet valid. The date is beyond"
+            "the range of 64-bit nanosecond clocks (year 2262), so an implementation that converts"
+            "certificate times to one may wrap it around."
+reference "RFC 5280 4.1.2.5.2"
+reference "RFC 5280 6.1.3(a)(2)"
+note "From Botan: x509/future_dates (the leaf certificate)."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  not-before "2981-01-01"
+  not-after "2981-12-31T23:59:59Z"
+}

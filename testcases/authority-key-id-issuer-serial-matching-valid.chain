@@ -1,0 +1,12 @@
+expected valid
+description "The leaf's authorityKeyIdentifier carries keyIdentifier, authorityCertIssuer and"
+            "authorityCertSerialNumber, all matching the trust anchor that issued it."
+reference "RFC 5280 4.2.1.1"
+note "From Botan: x509/aki_disambiguation (the control for"
+     "authority-key-id-issuer-serial-mismatch-valid-rfc5280)."
+
+cert leaf issued-by root {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  authority-key-id { key-id issuer serial }
+}

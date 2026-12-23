@@ -1,0 +1,20 @@
+expected invalid-with-policy-processing
+description "The intermediate's policyMappings maps a policy to anyPolicy, which is never allowed."
+reference "RFC 5280 4.2.1.5"
+reference "RFC 5280 6.1.4(a)"
+note "From Botan: BSI CERT_PATH_EXT_13. BSI CERT_PATH_EXT_14 puts the same mapping on the target"
+     "certificate, where the 6.1 algorithm does not check it; it is not imported. The policy"
+     "extensions are critical, as in the BSI certificates."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Any Policy Mapping CA"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+  extension 2.5.29.36 critical der { SEQUENCE { [0 PRIMITIVE] { `00` } } }
+  extension 2.5.29.33 critical der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } OBJECT_IDENTIFIER { 2.5.29.32.0 } } } }
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+}

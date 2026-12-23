@@ -1,0 +1,39 @@
+expected valid
+description "The first of four intermediates has requireExplicitPolicy 5. All four assert a policy"
+            "and the leaf asserts none. Five more certificates would have to follow the first"
+            "intermediate before a policy was required, and only four do."
+reference "RFC 5280 4.2.1.11"
+reference "RFC 5280 6.1.4(h)"
+reference "RFC 5280 6.1.4(i)"
+reference "RFC 5280 6.1.5(a)"
+note "From Botan: x509/nist test44. explicit_policy goes 6, 5, 4, 3, 2, and wrap-up leaves it"
+     "at 1."
+note "The policy constraints are non-critical, as in the NIST certificates, so a validator"
+     "that does not process policies ignores them rather than rejecting an unknown critical"
+     "extension."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Policy CA 1"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+  extension 2.5.29.36 der { SEQUENCE { [0 PRIMITIVE] { `05` } } }
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Policy CA 2"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+}
+
+ca int3 issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Policy CA 3"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+}
+
+ca int4 issued-by int3 {
+  subject "C=US,O=NC Tests,CN=Policy CA 4"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+}
+
+cert leaf issued-by int4 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

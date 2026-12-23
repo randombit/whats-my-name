@@ -1,0 +1,16 @@
+expected invalid
+description "The leaf's critical keyUsage extension holds a SEQUENCE wrapping the BIT STRING"
+            "instead of the BIT STRING itself, so it cannot be parsed."
+reference "RFC 5280 4.2"
+reference "RFC 5280 4.2.1.3"
+note "From Botan: BSI CERT_PATH_EXT_10."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension 2.5.29.15 critical der { SEQUENCE { BIT_STRING { `05a0` } } }
+}

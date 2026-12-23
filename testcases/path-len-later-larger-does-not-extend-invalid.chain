@@ -1,0 +1,32 @@
+expected invalid
+description "pathLenConstraint 6, 1 and 1 on the first three intermediates, then a fourth CA. The"
+            "second intermediate allows one more CA (the third); the third's own value of 1 cannot"
+            "raise the remaining allowance, so the fourth CA exceeds it."
+reference "RFC 5280 6.1.4(l)"
+reference "RFC 5280 6.1.4(m)"
+note "From Botan: x509/nist test60 and test61. max_path_length goes 5, 4, 1, 0, and the fourth"
+     "intermediate fails the max_path_length > 0 check."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 6 CA"
+  path-len 6
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Path Length 1 CA"
+  path-len 1
+}
+
+ca int3 issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Second Path Length 1 CA"
+  path-len 1
+}
+
+ca int4 issued-by int3 {
+  subject "C=US,O=NC Tests,CN=Fourth CA"
+}
+
+cert leaf issued-by int4 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

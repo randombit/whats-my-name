@@ -1,0 +1,16 @@
+expected invalid
+description "The leaf carries two critical keyUsage extensions with different values."
+reference "RFC 5280 4.2"
+note "From Botan: BSI CERT_PATH_EXT_05. duplicate-unknown-noncritical-ext-invalid is the same rule"
+     "for an unrecognized non-critical extension."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension der { SEQUENCE { OBJECT_IDENTIFIER { 2.5.29.15 } BOOLEAN { TRUE }
+                              OCTET_STRING { BIT_STRING { `0410` } } } }
+}

@@ -1,0 +1,15 @@
+expected invalid-rfc5280-profile
+description "The leaf's commonName is 74 characters, more than ub-common-name (64). RFC 5280's"
+            "ASN.1 module says its upper bounds \"MUST be regarded as mandatory\"."
+reference "RFC 5280 Appendix A.1"
+note "From Botan: BSI CERT_PATH_COMMON_12, which says applications may handle longer names"
+     "gracefully."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Intermediate CA"
+}
+
+cert leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=1234567890123456789012345678901234567890123456789012345678901234 Exceeded"
+  san { dns "www.example.com" }
+}

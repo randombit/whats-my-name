@@ -1,0 +1,27 @@
+expected invalid-with-policy-processing
+description "The first intermediate sets requireExplicitPolicy 0 and inhibitPolicyMapping 0. The"
+            "second maps the only policy, which every certificate asserts, to another. With"
+            "mapping inhibited, the mapped policy is deleted from the tree, leaving no valid"
+            "policy where one is required."
+reference "RFC 5280 6.1.4(b)(2)"
+reference "RFC 5280 6.1.3(f)"
+note "From Botan: BSI CERT_PATH_EXT_19. The policy extensions are critical, as in the BSI"
+     "certificates."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Inhibit Mapping CA"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+  extension 2.5.29.36 critical der { SEQUENCE { [0 PRIMITIVE] { `00` } [1 PRIMITIVE] { `00` } } }
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Mapping CA"
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+  extension 2.5.29.33 critical der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.2 } } } }
+}
+
+cert leaf issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+  extension 2.5.29.32 der { SEQUENCE { SEQUENCE { OBJECT_IDENTIFIER { 2.16.840.1.101.3.2.1.48.1 } } } }
+}

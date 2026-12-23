@@ -1,0 +1,17 @@
+expected valid
+description "The trust anchor's self-signature does not verify. A trust anchor is an input to path"
+            "validation, not part of the path, so its own signature is never checked."
+reference "RFC 5280 6.1"
+reference "RFC 5280 6.1.1(d)"
+note "From Botan: x509/bad_root_self_sig. This case brings its own trust anchor in place of the"
+     "shared root."
+
+anchor bad-sig-root {
+  subject "C=US,O=NC Tests,CN=Bad Self-Signature Root"
+  corrupt-signature
+}
+
+cert leaf issued-by bad-sig-root {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}

@@ -1,0 +1,17 @@
+expected valid
+description "An intermediate with pathLenConstraint 0 issues a CA certificate that is itself the"
+            "target of validation. pathLenConstraint limits the intermediate CAs that may follow,"
+            "and the target is not one of them."
+reference "RFC 5280 4.2.1.9"
+reference "RFC 5280 6.1.4(l)"
+note "From Botan: x509/nist test57 and x509/extended/03."
+
+ca int issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 0 CA"
+  path-len 0
+}
+
+ca leaf issued-by int {
+  subject "C=US,O=NC Tests,CN=CA Certificate as Target"
+  san { dns "www.example.com" }
+}

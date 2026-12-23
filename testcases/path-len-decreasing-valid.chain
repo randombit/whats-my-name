@@ -1,0 +1,31 @@
+expected valid
+description "pathLenConstraint 6, 4 and 1 on the first three intermediates, then a fourth CA that"
+            "issues the leaf. Every constraint is satisfied."
+reference "RFC 5280 6.1.4(l)"
+reference "RFC 5280 6.1.4(m)"
+note "From Botan: x509/nist test62 and test63, and x509test ValidIntCALen. max_path_length goes"
+     "5, 4, 3, 1, 0."
+
+ca int1 issued-by root {
+  subject "C=US,O=NC Tests,CN=Path Length 6 CA"
+  path-len 6
+}
+
+ca int2 issued-by int1 {
+  subject "C=US,O=NC Tests,CN=Path Length 4 CA"
+  path-len 4
+}
+
+ca int3 issued-by int2 {
+  subject "C=US,O=NC Tests,CN=Path Length 1 CA"
+  path-len 1
+}
+
+ca int4 issued-by int3 {
+  subject "C=US,O=NC Tests,CN=Fourth CA"
+}
+
+cert leaf issued-by int4 {
+  subject "C=US,O=NC Tests,CN=Leaf"
+  san { dns "www.example.com" }
+}
